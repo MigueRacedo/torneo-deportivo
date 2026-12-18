@@ -6,41 +6,66 @@
 
 ## Historias pendientes
 
-| ID | Título | Épica | Puntos | Rol |
-|----|--------|-------|--------|-----|
-
-| H0008 | Generar reporte PDF | Reportes Director | 8 | Director |
-| H0009 | **Ciclo de vida del torneo** | Gestión del torneo | 8 | Coordinador |
-| H0010 | Rehacer llaves de una categoría | Inscripción y llaves | 5 | Coordinador |
-| H0011 | Doble participación (Combate + Formas) | Inscripción y llaves | 13 | Coordinador |
-| H0012 | Categoría desierta | Inscripción y llaves | 3 | Coordinador |
-| H0013 | Tablas de competidores filtrables/ordenables/paginadas | Usabilidad | 5 | Coordinador + Profesor |
+| ID | Título | Épica | Puntos | Prioridad KANO | Rol |
+|----|--------|-------|--------|----------------|-----|
+| H0010 | Rehacer llaves de una categoría | Inscripción y llaves | 5 | Performance | Coordinador |
+| H0012 | Categoría desierta | Inscripción y llaves | 3 | Performance | Coordinador |
+| H0014 | Catálogo de escuelas (FK, no texto libre) | Datos maestros | 8 | Básico | Coordinador |
+| H0015 | Gestión de usuarios (alta de Profesores) | Datos maestros | 5 | Básico | Coordinador |
+| H0016 | Profesor responsable del competidor (FK) | Datos maestros | 5 | Performance | Coordinador |
+| H0008 | Generar reporte PDF | Reportes Director | 8 | Performance | Director |
+| H0011 | Doble participación (Combate + Formas) | Inscripción y llaves | 13 | Atractivo | Coordinador |
+| H0013 | Tablas de competidores filtrables/ordenables/paginadas | Usabilidad | 5 | Performance | Coordinador + Profesor |
 
 - H0008: usar **QuestPDF** (ya está la licencia Community configurada en `Infrastructure/DependencyInjection.cs`).
 
 ### Orden de implementación
 
-**H0009 → H0010 → H0012 → H0014 → H0015 → H0016 → H0008 → H0011 → H0013.**
+**H0010 → H0012 → H0014 → H0015 → H0016 → H0008 → H0011 → H0013** (H0009 ya está hecha).
 
-El razonamiento completo (dependencias, costo de retrabajo y los puntos discutibles) está en `CLAUDE.md`
-(raíz), sección **"Orden recomendado de implementación"**. Acá abajo va el detalle de cada historia.
+El orden no es el de numeración sino el de dependencias y costo de retrabajo:
+
+| # | Historia | Pts | Por qué en esa posición |
+|---|----------|-----|-------------------------|
+| 1 | H0010 Rehacer llaves | 5 | El bucle de corrección: sin él, un error de clasificación es permanente |
+| 2 | H0012 Categoría desierta | 3 | Se apoya en H0010 (crear la categoría implica regenerar) |
+| 3 | H0014 Catálogo de escuelas | 8 | Antes de acumular datos reales en texto libre |
+| 4 | H0015 Gestión de usuarios | 5 | Saca la dependencia del `DbSeeder` para crear Profesores |
+| 5 | H0016 Profesor por FK | 5 | Necesita H0014 y H0015 |
+| 6 | H0008 Reporte PDF | 8 | Después de H0014: agrupar por escuela deja de ser texto libre |
+| 7 | H0011 Doble participación | 13 | Cambio de modelo grande: hacerlo una sola vez, al final |
+| 8 | H0013 Tablas filtrables | 5 | Su columna/filtro de "Categoría" se rehace con H0011 |
+
+**Las tres razones de fondo:**
+
+1. **La cadena de llaves antes que la de datos maestros.** Las dos empiezan con historias Básico, pero la
+   de llaves es la que bloquea el uso real: sin H0010, un error de clasificación no tiene salida. El
+   argumento de que el backfill de H0014 se encarece con el tiempo es cierto pero recién pesa cuando se
+   carguen torneos reales.
+2. **H0014 antes que H0008.** El reporte del Director agrupa por escuela, y sobre texto libre devuelve
+   varias filas para la misma escuela. Sanear el dato antes de construir el reporte es más barato que
+   corregir el reporte después.
+3. **H0011 anteúltima.** Es la única que cambia el modelo de datos (competidor ↔ categoría pasa a N—N) y
+   toca clasificador, brackets, reportes y toda la UI. Cada historia hecha antes es una que no se rehace
+   encima.
+
+**Si solo se hacen dos más:** H0010 → H0014. Deja el torneo operable de punta a punta —con forma de
+corregir una clasificación equivocada— y los datos sanos antes de que se acumulen.
+
+⚠️ **Punto discutible:** poner H0008 antes de H0011 implica retocar el reporte después, porque con N—N un
+competidor cuenta en dos categorías y los totales agregados se recalculan. Se priorizó igual porque la
+épica del Director está vacía y el retrabajo se limita a los conteos, no a la estructura del reporte. Para
+cero retrabajo, mover H0008 después de H0011.
+
+⚠️ **No solapar H0011 con H0014–H0016:** las dos cadenas migran `competidores`, y cada migración debería
+poder revisarse por separado.
+
+Acá abajo va el detalle de cada historia.
 
 ---
 
-### H0009 — Ciclo de vida del torneo (estados) · 8 pts · Básico
-
-**Por qué primero:** define *cuándo* algo se puede modificar. Sin estados, "editar una categoría con llaves
-generadas" (H0010) no tiene respuesta segura: durante la planificación es deseable, durante la competencia
-es corrupción de datos. H0009 traza esa línea y **activa todos los guards latentes** que ya están escritos
-y testeados pero hoy son inalcanzables.
-
-- Endpoint nuevo: transición de estado del torneo (`Borrador → Activo → Finalizado`).
-- Reemplazar el bool `Categoria.LlavesGeneradas` por un enum `EstadoCategoria`
-  (`SinLlaves → LlavesGeneradas → EnCurso → Finalizada`) → **migración**.
-- `EstadoTorneo` y `EstadoLlave` ya existen en `Domain/Enums/`; falta solo el de categoría y las transiciones.
-- Reglas de transición propuestas en `CLAUDE.md` (raíz).
-- ⚠️ Todos los guards de "torneo Finalizado" ya existentes pasan a ser alcanzables: revisar que los
-  mensajes 409 sean correctos y agregar tests de los caminos que hoy no se pueden ejercitar.
+> H0009 (ciclo de vida) está implementada: ver `docs/H0009-ciclo-de-vida-del-torneo.pdf`. Falta
+> verificarla E2E y aplicar la migración `CategoriaEstado`.
 
 ### H0010 — Rehacer llaves de una categoría · 5 pts · Performance
 
@@ -67,7 +92,8 @@ la de combate".
 - Impacto en cadena: `Competidor.CategoriaId`, `CompetidorResponse`, `ClasificadorCompetidores`,
   `GenerarLlavesCommandHandler`, la FK `SET NULL` de categoría→competidores, la vista de competidores,
   la vista consolidada de llaves y los reportes de H0008.
-- La decisión 2 del §"Decisiones de diseño" de este documento queda **derogada** cuando esto se implemente.
+- El first-fit (decisión 1 de `CLAUDE.md` y §"Clasificación" de la skill `algoritmo-llaves`) queda
+  **derogado** cuando esto se implemente.
 
 ### H0012 — Categoría desierta · 3 pts · Performance
 
