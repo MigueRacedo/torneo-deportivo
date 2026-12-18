@@ -11,10 +11,10 @@ Cuando se ejecute este comando con un ID de historia (ej: H0001):
 1. **Buscar la historia** en el CLAUDE.md raíz (tabla de Historias de Usuario)
 
 2. **Leer los skills relevantes** según la historia:
-   - Si involucra bracket/llaves → leer `skills/bracket-algorithm.md` Y `skills/react-flow-bracket.md`
+   - Si involucra bracket/llaves → skills `algoritmo-llaves` y `bracket-react-flow`
    - Siempre leer `backend/CLAUDE.md` y `frontend/CLAUDE.md`
-   - Para BD → leer `skills/database-schema.md`
-   - Siempre leer `skills/ux-ui-guidelines.md`
+   - Para BD → skill `esquema-bd`
+   - Siempre la skill `ux-accesibilidad`
 
 3. **Implementar BACKEND en este orden:**
    1. **Entidad de Dominio** (si es nueva) en `Domain/Entities/`

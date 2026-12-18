@@ -51,8 +51,9 @@ incluir a alguno de los que quedaron fuera".
 - Decidir si al borrar se **desclasifican** los competidores (`categoria_id → NULL`) para que la próxima
   generación los reparta de nuevo. Probablemente sí, si no la re-clasificación no surte efecto.
 - Solo permitido con el torneo en `Borrador` (guard de H0009) y sin ganadores registrados.
-- Contradice la regla 4 vigente ("no regenerar llaves") de `skills/bracket-algorithm.md`:
-  **hay que actualizar el skill** para acotar la regla a "no regenerar mientras el torneo está Activo".
+- Contradice la regla vigente ("no regenerar llaves") de la skill `algoritmo-llaves`
+  (§"Regenerar llaves"): **hay que actualizar la skill** para acotar la regla a "no regenerar mientras el
+  torneo está Activo".
 
 ### H0011 — Doble participación: Combate y Formas · 13 pts · Atractivo
 
@@ -110,7 +111,7 @@ endpoints de conteo agregado para las vistas derivadas.
 - El estado de filtro/orden/página es **UI state**, no server state: no va a TanStack Query (regla 7 de
   `CLAUDE.md` raíz). Evaluar reflejarlo en la URL como se hizo con `?categoria=` en la vista de llaves.
 
-**Accesibilidad (obligatorio, `skills/ux-ui-guidelines.md`):**
+**Accesibilidad (obligatorio, skill `ux-accesibilidad`):**
 - Los headers ordenables son `<button>` dentro del `<th>`, con **`aria-sort`** en el `th`
   (`ascending`/`descending`/`none`) — el orden no puede comunicarse solo con un ícono.
 - Los controles de paginación necesitan nombre accesible ("Página siguiente", no solo "›") y ≥44×44px.
@@ -164,6 +165,9 @@ Queda como deuda suelta:
   **Ya no es latente**: con H0005 verificado E2E hay llaves con datos reales, así que es reproducible.
 - Validación de encaje del competidor en su categoría también en edición (hoy la clasificación es solo al generar).
 - Nombres de propiedad en errores de validación de rangos aparecen como `RangoEdadMin.Value` (cosmético).
+- **Registrar ganador no pide confirmación**: el clic en `MatchNode` registra directo, pero un match no
+  se reabre, así que la regla de UX de acciones irreversibles exige `ConfirmDialog`. Detectado el 2026-12-18
+  al migrar las skills.
 - `frontend`: 1 warning de lint preexistente en `CategoriaForm` (`watch()` de React Hook Form es
   incompatible con el React Compiler y saltea la memoización del componente).
 

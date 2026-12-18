@@ -24,7 +24,7 @@ Realiza una code review completa de los cambios recientes del proyecto.
 - [ ] Test para el happy path
 - [ ] Test para input inválido (ValidationException)
 - [ ] Test para entidad no encontrada (NotFoundException)
-- [ ] Si toca el bracket: tests de todos los casos de `skills/bracket-algorithm.md`
+- [ ] Si toca el bracket: tests de todos los casos de la skill `algoritmo-llaves`
 
 ## Frontend (React + Vite + TanStack Query)
 **Estructura:**
@@ -49,7 +49,7 @@ Realiza una code review completa de los cambios recientes del proyecto.
 - [ ] Los mensajes de éxito tienen feedback visual (toast)
 - [ ] Si toca el bracket: pan + zoom funcionan, BYEs y ganadores se ven bien
 
-**Accesibilidad y UX/UI (ver `skills/ux-ui-guidelines.md`):**
+**Accesibilidad y UX/UI (ver la skill `ux-accesibilidad`):**
 - [ ] Color: blanco domina el fondo (60%), azul en navegación/secundarios (30%),
       rojo SOLO en CTAs/acciones principales (10%) — no más del 10% de rojo en pantalla
 - [ ] Ningún estado se comunica solo con color (siempre + texto o ícono de respaldo)

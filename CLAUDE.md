@@ -45,8 +45,8 @@ torneo-deportivo/
 ├── frontend/          # React 19 + Vite
 ├── backend/           # .NET 10 Web API (FastEndpoints)
 ├── database/          # Migraciones y seeds
-├── skills/            # Guías especializadas para Claude
 ├── .claude/
+│   ├── skills/        # Skills de Claude Code (conocimiento especializado, se cargan bajo demanda)
 │   └── commands/      # Slash commands reutilizables
 ├── docker-compose.yml
 └── CLAUDE.md          ← estás aquí
@@ -200,7 +200,7 @@ La idea rectora es que un torneo atraviesa **dos momentos con reglas opuestas**:
      competidor→llaves en **RESTRICT**.
 
 4. **No regenerar llaves.** Una categoría cuyo `Estado >= LlavesGeneradas` no se regenera y todavía no hay
-   "borrar llaves". → Lo resuelve **H0010**, que obliga a reescribir esa regla de `skills/bracket-algorithm.md`.
+   "borrar llaves". → Lo resuelve **H0010**, que obliga a reescribir esa regla de la skill `algoritmo-llaves`.
 
 5. **El torneo tiene ciclo de vida (H0009).** `Borrador → Activo → Finalizado`, con un endpoint de
    transición. En Borrador se planifica (categorías, competidores, llaves); en Activo se compite
@@ -277,18 +277,21 @@ cd frontend && npm run test     # Vitest
 ```
 
 ## Skills Especializadas
-Antes de trabajar en áreas específicas, leer el skill correspondiente:
-- Algoritmo de llaves → `skills/bracket-algorithm.md`
-- Patrones de API → `skills/api-patterns.md`
-- Schema de BD → `skills/database-schema.md`
-- Bracket con React Flow → `skills/react-flow-bracket.md`
-- UX/UI y Accesibilidad (WCAG 2.2 AA) → `skills/ux-ui-guidelines.md` — **obligatorio**
-  antes de crear o tocar cualquier componente visual del frontend
+Viven en `.claude/skills/<nombre>/SKILL.md` y Claude las carga solo cuando la tarea las necesita (por su
+`description`). También se pueden invocar a mano con `/<nombre>`.
+- `algoritmo-llaves` — reglas del bracket, clasificación, BYEs, estado derivado de la categoría
+- `esquema-bd` — tablas, FKs, enums como texto, migraciones
+- `bracket-react-flow` — visualización del bracket, las dos vistas, SignalR
+- `ux-accesibilidad` — WCAG 2.2 AA y regla 60-30-10: **obligatoria** antes de crear o tocar cualquier
+  componente visual del frontend
+
+Las skills explican reglas y decisiones y apuntan al código; **no copian código** (se desactualiza).
+Si una historia cambia una regla, actualizar la skill en el mismo commit.
 
 ## Reglas Importantes
 1. **Nunca** hacer consultas SQL directas fuera del repositorio EF
 2. **Siempre** validar entrada en el backend (FluentValidation), aunque el frontend también valide
-3. El algoritmo de bracket (H0005) es el core del proyecto — revisar `skills/bracket-algorithm.md` antes de modificarlo
+3. El algoritmo de bracket (H0005) es el core del proyecto — revisar la skill `algoritmo-llaves` antes de modificarlo
 4. Los archivos de migración de BD son inmutables una vez aplicados en producción
 5. Todo endpoint nuevo requiere su test de integración correspondiente
 6. Las llaves generadas son de **eliminación directa** (single-elimination bracket)

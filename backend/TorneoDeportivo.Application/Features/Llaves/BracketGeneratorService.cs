@@ -7,7 +7,7 @@ namespace TorneoDeportivo.Application.Features.Llaves;
 /// Genera el bracket de eliminación directa (single-elimination) de una categoría a partir de sus competidores:
 /// calcula el tamaño de bracket (siguiente potencia de 2), mezcla los competidores, distribuye los BYEs de forma
 /// uniforme en la primera ronda, crea los matches vacíos de las rondas siguientes y propaga los ganadores de los BYEs.
-/// Ver <c>skills/bracket-algorithm.md</c>.
+/// Ver la skill <c>.claude/skills/algoritmo-llaves</c>.
 /// </summary>
 public static class BracketGeneratorService
 {

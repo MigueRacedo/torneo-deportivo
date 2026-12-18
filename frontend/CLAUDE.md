@@ -260,7 +260,7 @@ function TorneoList() {
 //    - edges conectan match[ronda][i] → match[ronda+1][i/2]
 // 3. <ReactFlow nodes={nodes} edges={edges} nodeTypes={{ match: MatchNode }} />
 //
-// Ver skills/react-flow-bracket.md para la implementación completa.
+// Ver la skill `bracket-react-flow` para las reglas y trampas de la implementación.
 ```
 
 Detalles importantes del bracket:
@@ -337,7 +337,7 @@ export function crearConexionBracket(torneoId: string) {
     borrar en una lista de 15 filas destacaría justo la acción más peligrosa.
 
 ## UX/UI y Accesibilidad (WCAG 2.2 AA) — obligatorio
-> Guía completa con ejemplos en Tailwind: `skills/ux-ui-guidelines.md`. Leerla antes
+> Guía completa con ejemplos en Tailwind: skill `ux-accesibilidad`. Leerla antes
 > de crear o tocar cualquier componente visual.
 
 Resumen de las reglas no negociables:

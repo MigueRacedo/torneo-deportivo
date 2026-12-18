@@ -350,7 +350,7 @@ Tanto el Request como el Command implementan la interfaz, y cada validator invoc
 ## Arquitectura de H0005 — backend (por si se retoma el bracket)
 
 - **Algoritmo:** `Application/Features/Llaves/BracketGeneratorService.cs` — función pura, con los
-  10 casos obligatorios de `skills/bracket-algorithm.md` cubiertos por tests.
+  10 casos obligatorios de la skill `algoritmo-llaves` cubiertos por tests.
 - **Clasificador:** `Application/Features/Llaves/ClasificadorCompetidores.cs` (`Encaja(competidor, categoria)`).
   Es **fail-closed**: si alguna graduación no parsea, el competidor NO encaja (queda visible en
   "sin categoría" en lugar de colarse en una categoría cuyo rango no se pudo verificar).
@@ -375,7 +375,7 @@ curl -s http://localhost:5000/api/v1/torneos -H "Authorization: Bearer $TOKEN"
 - **Integration tests**: FastEndpoints tiene `App.Fixture` para testing de endpoints end-to-end
 - Convención de nombres: `{Metodo}_{Escenario}_{ResultadoEsperado}`
   - Ejemplo: `Handle_ValidCommand_ReturnsTorneoResponse`
-- El `BracketGeneratorService` requiere tests exhaustivos (ver `skills/bracket-algorithm.md`)
+- El `BracketGeneratorService` requiere tests exhaustivos (ver la skill `algoritmo-llaves`)
 
 ## Identidad del usuario autenticado en un endpoint
 
