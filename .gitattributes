@@ -1,0 +1,2 @@
+# Los scripts de bash fallan si se descargan con CRLF ("$'\r': command not found")
+*.sh text eol=lf
