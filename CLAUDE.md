@@ -22,9 +22,29 @@ reemplazando el proceso en papel. Dashboard privado (SPA), sin SEO.
 | Decisiones de cada historia hecha | `docs/Hxxxx-*.pdf` |
 | Estado de la última sesión (local, no versionado) | `HANDOFF.md` |
 
-**Skills:** `algoritmo-llaves` · `esquema-bd` · `bracket-react-flow` · `ux-accesibilidad` (obligatoria antes
-de tocar UI) · `patrones-backend` · `patrones-frontend`. Explican reglas y apuntan al código; **no copian
-código**. Si una historia cambia una regla, actualizar la skill en el mismo commit.
+**Skills de conocimiento** (se cargan solas según la tarea): `algoritmo-llaves` · `esquema-bd` ·
+`bracket-react-flow` · `ux-accesibilidad` (obligatoria antes de tocar UI) · `patrones-backend` ·
+`patrones-frontend`. Explican reglas y apuntan al código; **no copian código**. Si una historia cambia una
+regla, actualizar la skill en el mismo commit.
+
+**Flujo de trabajo** (los invoca el usuario):
+
+| Comando | Qué hace |
+|---|---|
+| `/implementar-historia H00XX` | Historia de punta a punta: explorar → plan → backend → frontend → verificar → revisar UX → docs → PDF |
+| `/revisar-historia` | Cumplimiento de las reglas del proyecto (complementa al `/code-review` nativo, que busca bugs) |
+| `/documentar-historia H00XX` | PDF de decisiones en `docs/` |
+| `/cerrar-sesion` | Actualiza `HANDOFF.md` con el estado verificado |
+
+**Subagentes** (`.claude/agents/`). La sesión principal (Opus) dirige y escribe el código; los subagentes
+hacen lo mecánico o lo que pide una mirada independiente:
+
+| Subagente | Modelo | Para qué |
+|---|---|---|
+| `explorador` | sonnet | Mapa de archivos, vecinos a copiar y riesgos antes de implementar (solo lectura) |
+| `verificador` | haiku | Compilación + tests + lint; devuelve solo los errores |
+| `revisor-ux` | sonnet | Revisa componentes contra WCAG y las reglas del frontend (solo lectura) |
+| `documentador` | sonnet | Genera el PDF de la historia con la plantilla de `documentar-historia` |
 
 ## Roles
 
@@ -114,9 +134,8 @@ No son errores de código; los reales se ven con `dotnet build 2>&1 | grep ": er
 5. Todo endpoint nuevo lleva test de su handler. (Los de integración son deuda: falta montar `App.Fixture`.)
 6. Las migraciones aplicadas en producción son inmutables.
 7. Las llaves son de eliminación directa. El algoritmo es el core: skill `algoritmo-llaves` antes de tocarlo.
-8. **Al terminar una historia:** generar el PDF de decisiones en `docs/` (HTML en el scratchpad →
-   Chrome/Edge `--headless --print-to-pdf`) y, si cambió una decisión vigente, actualizar este archivo y la
-   skill afectada.
+8. **Al terminar una historia:** generar el PDF de decisiones (`/documentar-historia`) y, si cambió una
+   decisión vigente, actualizar este archivo y la skill afectada.
 
 ## Convenciones
 

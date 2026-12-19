@@ -26,7 +26,8 @@
       "Bash(docker compose up *)",
       "PowerShell(docker compose ps *)",
       "PowerShell(docker compose logs *)",
-      "PowerShell(docker compose up *)"
+      "PowerShell(docker compose up *)",
+      "Bash(bash .claude/skills/documentar-historia/render-pdf.sh *)"
     ],
     "deny": [
       "Read(./.env)",

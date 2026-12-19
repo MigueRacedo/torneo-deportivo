@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<!-- Reemplazar todo lo que está entre {{ }}. Borrar las secciones opcionales que no apliquen. -->
+<title>{{ID}} — {{Título}}</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 20mm; }
+  :root {
+    --rojo: #c8102e;      /* acento: solo título de la historia y alertas */
+    --azul: #1d3f8f;      /* secundario: headings y bordes */
+    --tinta: #1f2328;
+    --gris: #59636e;
+    --fondo-suave: #f4f6fa;
+    --borde: #d6dbe4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    font-size: 10.5pt; line-height: 1.55; color: var(--tinta); margin: 0;
+  }
+  header.portada { border-bottom: 3px solid var(--azul); padding-bottom: 10px; margin-bottom: 18px; }
+  .id { color: var(--rojo); font-weight: 700; letter-spacing: .04em; font-size: 11pt; }
+  h1 { font-size: 21pt; margin: 2px 0 6px; line-height: 1.2; }
+  .meta { color: var(--gris); font-size: 9.5pt; }
+  .meta span + span::before { content: " · "; }
+  h2 {
+    color: var(--azul); font-size: 13.5pt; margin: 22px 0 8px; padding-bottom: 3px;
+    border-bottom: 1px solid var(--borde); break-after: avoid;
+  }
+  h3 { font-size: 11pt; margin: 14px 0 4px; break-after: avoid; }
+  p { margin: 6px 0; }
+  ul, ol { margin: 6px 0; padding-left: 20px; }
+  li { margin: 2px 0; }
+  code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 9.2pt; background: var(--fondo-suave);
+         padding: 1px 4px; border-radius: 3px; }
+  pre { font-family: Consolas, "Cascadia Mono", monospace; font-size: 8.8pt; background: var(--fondo-suave);
+        border: 1px solid var(--borde); border-radius: 4px; padding: 8px 10px; white-space: pre-wrap;
+        break-inside: avoid; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 9.5pt; break-inside: auto; }
+  th, td { border: 1px solid var(--borde); padding: 5px 7px; text-align: left; vertical-align: top; }
+  th { background: var(--fondo-suave); color: var(--azul); }
+  tr { break-inside: avoid; }
+  .resumen { background: var(--fondo-suave); border-left: 4px solid var(--azul); padding: 10px 14px;
+             border-radius: 0 4px 4px 0; }
+  .decision { border: 1px solid var(--borde); border-radius: 6px; padding: 10px 14px; margin: 10px 0;
+              break-inside: avoid; }
+  .decision h3 { margin-top: 0; }
+  .etiqueta { display: inline-block; font-size: 8.5pt; font-weight: 600; color: var(--gris);
+              text-transform: uppercase; letter-spacing: .05em; margin-top: 4px; }
+  .alerta { border-left: 4px solid var(--rojo); background: #fdf2f4; padding: 8px 12px;
+            border-radius: 0 4px 4px 0; break-inside: avoid; }
+  footer { margin-top: 28px; color: var(--gris); font-size: 8.5pt; border-top: 1px solid var(--borde);
+           padding-top: 6px; }
+</style>
+</head>
+<body>
+
+<header class="portada">
+  <div class="id">{{ID}} · {{Épica}}</div>
+  <h1>{{Título de la historia}}</h1>
+  <div class="meta"><span>{{N}} puntos</span><span>Rol: {{Rol}}</span><span>{{Fecha}}</span><span>Rama {{rama}}</span></div>
+</header>
+
+<h2>Resumen</h2>
+<div class="resumen">
+  <p>{{Dos o tres oraciones: qué problema resuelve la historia y qué cambia para el usuario.}}</p>
+</div>
+
+<h2>Qué se pidió</h2>
+<p>{{Origen del pedido y contexto.}}</p>
+<ul>
+  <li>{{Criterio de aceptación 1}}</li>
+  <li>{{Criterio de aceptación 2}}</li>
+</ul>
+
+<h2>Decisiones de diseño</h2>
+<!-- Una .decision por cada decisión no obvia. Es la sección más importante del documento. -->
+<div class="decision">
+  <h3>{{N}}. {{Decisión en una frase}}</h3>
+  <p>{{Qué se decidió.}}</p>
+  <span class="etiqueta">Alternativas descartadas</span>
+  <p>{{Qué otra cosa se podía hacer y por qué no.}}</p>
+  <span class="etiqueta">Consecuencias</span>
+  <p>{{Qué implica a futuro: qué habilita, qué limita, qué historia lo toca después.}}</p>
+</div>
+
+<h2>Qué se implementó</h2>
+<h3>Backend</h3>
+<table>
+  <tr><th>Archivo</th><th>Qué hace</th></tr>
+  <tr><td><code>{{ruta}}</code></td><td>{{rol en el flujo}}</td></tr>
+</table>
+<h3>Frontend</h3>
+<table>
+  <tr><th>Archivo</th><th>Qué hace</th></tr>
+  <tr><td><code>{{ruta}}</code></td><td>{{rol en el flujo}}</td></tr>
+</table>
+<!-- Opcional: <h3>Base de datos</h3> con la migración, qué columnas/tablas cambian y si hay backfill. -->
+
+<h2>Reglas y validaciones</h2>
+<table>
+  <tr><th>Situación</th><th>Respuesta</th><th>Por qué</th></tr>
+  <tr><td>{{p. ej. torneo no está en Borrador}}</td><td>409 — "{{mensaje}}"</td><td>{{motivo}}</td></tr>
+</table>
+
+<h2>Cómo probarlo</h2>
+<ol>
+  <li>{{Paso a paso desde la UI, con el usuario demo que corresponda.}}</li>
+</ol>
+<p>Tests automáticos: {{qué casos cubren y cuántos se agregaron}}.</p>
+
+<h2>Pendientes y deuda</h2>
+<!-- Opcional pero recomendado. Si no hay nada, decirlo en una línea. -->
+<ul>
+  <li>{{Lo que quedó fuera de alcance, con la historia que lo resuelve si existe.}}</li>
+</ul>
+
+<footer>Sistema de Gestión de Torneos de Taekwondo · {{ID}} · documento generado al cerrar la historia</footer>
+</body>
+</html>
