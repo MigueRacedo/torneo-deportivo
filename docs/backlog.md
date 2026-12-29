@@ -73,43 +73,28 @@ completa hecha con el subagente `revisor-ux`.
 | Paso | Qué | Estado |
 |---|---|---|
 | 1 | Base visual (tokens, foco, contraste, botones) y errores de uso | ✅ `1b8d01a` |
-| 2 | Página del torneo: encabezado, pestañas y próximo paso | **Siguiente** |
-| 3 | Categorías y Competidores: el listado primero, el alta aparte | Pendiente |
+| 2 | Página del torneo: encabezado, pestañas y próximo paso | ✅ |
+| 3 | Categorías y Competidores: el listado primero, el alta aparte | **Siguiente** |
 | 4 | Home: torneos a todo el ancho, con datos útiles | Pendiente |
 
 No se cambia la paleta ni se unifican las dos vistas de llaves. Lo de abajo es propuesta: mostrar el plan de
 cada paso al usuario antes de escribir código.
 
-### Paso 2 — Página del torneo
+### Paso 2 — Página del torneo ✅
 
-**Problema:** no hay un "lugar del torneo". Cada página repite su encabezado, sin fecha ni estado; en
-Categorías compiten tres botones rojos y el último paso (Iniciar) aparece primero.
-
-- `TorneoLayout` como ruta anidada en `App.tsx`: nombre como `h1`, fecha, lugar y badge de estado.
-- Pestañas en azul con `aria-current`: Competidores · Categorías · Llaves (Profesor: Mis alumnos · Categorías ·
-  Llaves; Director: Categorías · Llaves). Reemplazan a los enlaces "Ver competidores →" y "Ver todas las llaves →".
-- Una barra de "próximo paso" con una frase corta y **un solo botón rojo**, derivada del estado del torneo y de
-  `categorias[].estado`. Solo para el Coordinador:
-
-| Situación | Botón rojo | Secundarias | No mostrar |
-|---|---|---|---|
-| Borrador, sin categorías | Nueva categoría | — | Generar llaves, Iniciar |
-| Borrador, sin llaves | Generar llaves | Nueva categoría | Iniciar |
-| Borrador, con llaves | Iniciar torneo | Nueva categoría; Generar llaves si quedan categorías sin llaves | — |
-| Activo, con categorías sin terminar | Ninguno | Ver llaves (azul); Volver a planificación (solo sin resultados); Finalizar de todos modos | Alta, edición, Generar |
-| Activo, todo terminado | Finalizar torneo | Ver llaves | Volver a planificación, Finalizar de todos modos |
-| Finalizado | Ninguno | Ver llaves | Toda escritura |
-
-- Sin competidores cargados, el primer paso es cargarlos: falta decidir cómo entra en la tabla.
-- El texto largo de cada etapa va dentro del `ConfirmDialog`. En Finalizado hoy se repite la misma frase dos veces
-  (`categorias.tsx` y `TorneoEstadoActions.tsx`).
-- La página de categorías no avisa si falla la carga del torneo: el panel de estado y el formulario desaparecen.
+- `TorneoLayout` (ruta anidada en `App.tsx`): encabezado, barra de próximo paso y pestañas. Los formularios de
+  edición y la llave unitaria quedan fuera, con su "Volver".
+- La barra es solo del Coordinador. Qué frase y qué botones muestra lo decide `calcularProximoPaso.ts`; hay como
+  máximo un botón rojo por página.
+- Sin categorías, el primer paso es crearlas; con categorías y menos de 2 competidores, cargarlos.
+- Probado en el navegador con respuestas simuladas de la API (todas las situaciones y los tres roles). Falta
+  recorrerlo contra el backend real. No hay usuario demo de Director.
 
 ### Paso 3 — Categorías y Competidores
 
-- Título de sección con cantidad ("Categorías (n)") y, a la derecha, el botón de alta. Las cards pasan a `h3`.
-- El alta de categoría pasa a su propia ruta (`/torneos/:torneoId/categorias/nueva`, con `RoleGuard`), igual que
-  `editar`. Para competidores se carga en serie: evaluar panel lateral, devolver el foco a Nombre y conservar
+- Título de sección con cantidad ("Categorías (n)") y, a la derecha, el botón de alta.
+- El alta de categoría ya tiene su propia ruta (`/torneos/:torneoId/categorias/nueva`, hecho en el paso 2). El botón
+  de alta del competidor quedó azul hasta resolver dónde va el formulario. Para competidores se carga en serie: evaluar panel lateral, devolver el foco a Nombre y conservar
   escuela y responsable (hoy `reset` los borra).
 - Formularios con `max-w-2xl`: hoy los campos ocupan todo el ancho.
 - Columna Categoría en la tabla de competidores (verificar que el listado llene `categoriaNombre`). El filtro y el
@@ -131,13 +116,13 @@ Categorías compiten tres botones rojos y el último paso (Iniciar) aparece prim
 
 ### Hallazgos sueltos de la revisión
 
-- Componentes por extraer: `PageHeader`, `ErrorAlert` (la misma caja en 8 lugares), `EmptyState`, `FormField` y un
-  badge de estado del torneo. `components/ui/card.tsx` no se usa: usarlo o borrarlo.
-- Llaves: en la vista de una categoría, su nombre debería ser el `h1`. Los controles de zoom miden menos de 44px.
+- Componentes por extraer: `PageHeader`, `ErrorAlert` (la misma caja en 8 lugares), `EmptyState` y
+  `FormField`. `components/ui/card.tsx` no se usa: usarlo o borrarlo.
+- Llaves: los controles de zoom miden menos de 44px.
+- A 320px de ancho, la barra azul de la app ("Cerrar sesión") se desborda 5px.
 - Los esqueletos de carga no se anuncian a lectores de pantalla y los errores no ofrecen "Reintentar".
 - Colores fijos `amber-*` y `emerald-*` en vez de tokens (`--warning`, `--success`).
 - En `CategoriaForm`, una edad con decimales muestra el mensaje de Zod en inglés.
-- El paso 1 no se probó con el usuario Profesor.
 
 ---
 

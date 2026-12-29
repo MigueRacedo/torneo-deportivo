@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react';
 import { Link, Navigate, Route, Routes } from 'react-router-dom';
 import { RoleGuard } from '@/components/layout/RoleGuard';
+import { TorneoLayout } from '@/components/torneos/TorneoLayout';
 import LoginPage from '@/routes/login';
 import CategoriasPage from '@/routes/torneos/$torneoId/categorias';
+import NuevaCategoriaPage from '@/routes/torneos/$torneoId/categorias/nueva';
 import EditarCategoriaPage from '@/routes/torneos/$torneoId/categorias/$categoriaId/editar';
 import LlavesCategoriaPage from '@/routes/torneos/$torneoId/categorias/$categoriaId/llaves';
 import LlavesTorneoPage from '@/routes/torneos/$torneoId/llaves';
@@ -78,14 +80,31 @@ function App() {
                     </RoleGuard>
                   }
                 />
-                <Route
-                  path="/torneos/:torneoId/competidores"
-                  element={
-                    <RoleGuard roles={['Coordinador']}>
-                      <CompetidoresPage />
-                    </RoleGuard>
-                  }
-                />
+                {/* Páginas con el encabezado y las pestañas del torneo. */}
+                <Route path="/torneos/:torneoId" element={<TorneoLayout />}>
+                  <Route index element={<Navigate to="categorias" replace />} />
+                  <Route
+                    path="competidores"
+                    element={
+                      <RoleGuard roles={['Coordinador']}>
+                        <CompetidoresPage />
+                      </RoleGuard>
+                    }
+                  />
+                  {/* Vista del Profesor: sus alumnos. La escuela la resuelve el backend desde el token. */}
+                  <Route
+                    path="mis-alumnos"
+                    element={
+                      <RoleGuard roles={['Profesor']}>
+                        <MisAlumnosPage />
+                      </RoleGuard>
+                    }
+                  />
+                  <Route path="categorias" element={<CategoriasPage />} />
+                  {/* Vista consolidada: todas las categorías del torneo; la activa va en ?categoria=<id>. */}
+                  <Route path="llaves" element={<LlavesTorneoPage />} />
+                </Route>
+                {/* Formularios y vista unitaria: fuera de las pestañas, con su propio "Volver". */}
                 <Route
                   path="/torneos/:torneoId/competidores/:competidorId/editar"
                   element={
@@ -94,22 +113,13 @@ function App() {
                     </RoleGuard>
                   }
                 />
-                {/* Vista del Profesor: sus alumnos. La escuela la resuelve el backend desde el token. */}
                 <Route
-                  path="/torneos/:torneoId/mis-alumnos"
+                  path="/torneos/:torneoId/categorias/nueva"
                   element={
-                    <RoleGuard roles={['Profesor']}>
-                      <MisAlumnosPage />
+                    <RoleGuard roles={['Coordinador']}>
+                      <NuevaCategoriaPage />
                     </RoleGuard>
                   }
-                />
-                <Route path="/torneos/:torneoId/categorias" element={<CategoriasPage />} />
-                {/* Vista consolidada: todas las categorías del torneo; la activa va en ?categoria=<id>. */}
-                <Route path="/torneos/:torneoId/llaves" element={<LlavesTorneoPage />} />
-                {/* Vista unitaria: el bracket de una sola categoría. */}
-                <Route
-                  path="/torneos/:torneoId/categorias/:categoriaId/llaves"
-                  element={<LlavesCategoriaPage />}
                 />
                 <Route
                   path="/torneos/:torneoId/categorias/:categoriaId/editar"
@@ -118,6 +128,10 @@ function App() {
                       <EditarCategoriaPage />
                     </RoleGuard>
                   }
+                />
+                <Route
+                  path="/torneos/:torneoId/categorias/:categoriaId/llaves"
+                  element={<LlavesCategoriaPage />}
                 />
               </Routes>
             </AppShell>

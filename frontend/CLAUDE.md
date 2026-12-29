@@ -47,7 +47,7 @@ src/
 12. **Dos vistas de llaves, a propósito**: unitaria (`/torneos/:id/categorias/:catId/llaves`) y consolidada
     (`/torneos/:id/llaves?categoria=<id>`, con la categoría activa **en la URL**). Las dos montan
     `BracketPanel`. No unificarlas.
-13. **SignalR: un `useBracketLiveUpdates(torneoId)` por página**, que invalida con `bracketKeys.byTorneo`
+13. **SignalR: un `useBracketLiveUpdates(torneoId)` por página** (en las pestañas lo abre `TorneoLayout`), que invalida con `bracketKeys.byTorneo`
     (prefijo), no con `detail`.
 14. **Una pantalla compartida entre roles solo usa endpoints abiertos a todos.** Antes de usar un hook en
     una ruta sin guard de Coordinador, verificar el `Roles(...)` del endpoint. Caso real: la vista
@@ -55,6 +55,9 @@ src/
     veía el mensaje genérico. Si el dato es de gestión: `enabled: esCoordinador` y ocultar la sección.
 15. **Todo borrado pasa por `ConfirmDialog`** (el backend borra físicamente). Botón "Eliminar" atenuado en
     reposo y rojo en hover/focus: por la regla 60-30-10 el rojo es de los CTAs.
+16. **Las pestañas del torneo van dentro de `TorneoLayout`** (`components/torneos/`), que ya pone el `h1`: la
+    página arranca en `h2`. El único botón rojo es el de `ProximoPaso`; qué mostrar se decide en
+    `calcularProximoPaso.ts`, no en cada página.
 
 ## UX/UI — lo mínimo que no se negocia
 

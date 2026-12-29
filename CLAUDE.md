@@ -102,7 +102,7 @@ sus matches** (skill `algoritmo-llaves`).
 | H0013 | Tablas filtrables/ordenables/paginadas | 5 | Pendiente |
 
 El orden de la tabla es el de implementación; el porqué está en `docs/backlog.md`. **Antes de H0010 se está
-haciendo un rediseño de UX/UI en 4 pasos** (paso 1 hecho): plan en `docs/backlog.md` §"Rediseño de UX/UI".
+haciendo un rediseño de UX/UI en 4 pasos** (pasos 1 y 2 hechos): plan en `docs/backlog.md` §"Rediseño de UX/UI".
 
 ## Usuarios demo (solo Development)
 

@@ -59,7 +59,7 @@ export function CategoriaCard({ categoria, puedeGestionar }: { categoria: Catego
   return (
     <article className="flex flex-col gap-2 rounded-lg border bg-card p-4 shadow-sm">
       <div className="flex items-start justify-between gap-2">
-        <h2 className="text-base leading-relaxed font-semibold text-left">{categoria.nombre}</h2>
+        <h3 className="text-base leading-relaxed font-semibold text-left">{categoria.nombre}</h3>
         <span
           className={`rounded-full px-2 py-0.5 text-xs leading-relaxed font-medium ${TIPO_PILL[categoria.tipoCompetencia]}`}
         >

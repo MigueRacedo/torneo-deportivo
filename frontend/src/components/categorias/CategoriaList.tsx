@@ -33,7 +33,7 @@ export function CategoriaList({ torneoId, puedeGestionar }: { torneoId: string; 
     return (
       <p className="text-sm leading-relaxed text-muted-foreground">
         Todavía no hay categorías en este torneo.
-        {puedeGestionar && ' Cargá la primera con el formulario de abajo.'}
+        {puedeGestionar && ' Creá la primera con “Nueva categoría”.'}
       </p>
     );
   }

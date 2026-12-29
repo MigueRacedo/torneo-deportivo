@@ -1,19 +1,16 @@
 import { useParams } from 'react-router-dom';
 import { MisAlumnosList } from '@/components/competidores/MisAlumnosList';
-import { BackLink } from '@/components/ui/text-link';
 import { useMisCompetidores } from '@/hooks/useCompetidores';
-import { useTorneo } from '@/hooks/useTorneos';
 import { ApiError } from '@/lib/api';
 
 /**
- * Vista del Profesor con sus alumnos inscriptos en un torneo (H0007).
+ * Pestaña del Profesor con sus alumnos inscriptos en un torneo (H0007).
  *
  * La escuela nunca viaja desde el cliente: el backend la resuelve a partir del usuario del token, así
  * que desde acá no hay forma de consultar los alumnos de otra escuela.
  */
 export default function MisAlumnosPage() {
   const { torneoId = '' } = useParams<{ torneoId: string }>();
-  const { data: torneo } = useTorneo(torneoId);
   const { data, isLoading, error } = useMisCompetidores(torneoId);
 
   const sinEscuelaAsignada = !isLoading && !error && data?.escuela == null;
@@ -21,11 +18,7 @@ export default function MisAlumnosPage() {
   return (
     <section className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
-        <BackLink to="/torneos">Volver a torneos</BackLink>
-        <h1 className="text-2xl leading-relaxed font-bold text-left">Mis alumnos</h1>
-        {torneo && (
-          <p className="text-sm leading-relaxed text-muted-foreground text-left">{torneo.nombre}</p>
-        )}
+        <h2 className="text-xl leading-relaxed font-semibold text-left">Mis alumnos</h2>
         {data?.escuela && (
           <p className="text-sm leading-relaxed text-muted-foreground text-left">
             Escuela: <span className="font-medium text-foreground">{data.escuela}</span> ·{' '}

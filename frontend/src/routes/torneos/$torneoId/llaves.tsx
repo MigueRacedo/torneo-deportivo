@@ -3,8 +3,7 @@ import { useParams, useSearchParams } from 'react-router-dom';
 import { BracketPanel } from '@/components/bracket/BracketPanel';
 import { CategoriaLlaveNav } from '@/components/bracket/CategoriaLlaveNav';
 import { CompetidoresSinCategoria } from '@/components/bracket/CompetidoresSinCategoria';
-import { BackLink, TextLink } from '@/components/ui/text-link';
-import { useBracketLiveUpdates } from '@/hooks/useBracket';
+import { TextLink } from '@/components/ui/text-link';
 import { useCategorias } from '@/hooks/useCategorias';
 import { useCompetidores } from '@/hooks/useCompetidores';
 import { useTorneo } from '@/hooks/useTorneos';
@@ -21,7 +20,7 @@ function motivoSinLlaves(total: number): string {
 /**
  * Vista consolidada de las llaves del torneo (H0005): navegación entre las categorías con bracket
  * (se ve una por vez), las categorías que quedaron sin llaves con su motivo, y —solo para el
- * Coordinador— los competidores que ninguna categoría absorbió.
+ * Coordinador— los competidores que ninguna categoría absorbió. La conexión en vivo la abre `TorneoLayout`.
  *
  * La página es accesible para los tres roles, así que solo puede depender de endpoints abiertos a
  * todos: categorías, torneo y bracket. El listado completo de competidores es exclusivo del
@@ -44,9 +43,6 @@ export default function LlavesTorneoPage() {
     error: errorCompetidores,
   } = useCompetidores(torneoId, { enabled: esCoordinador });
 
-  // Una sola conexión SignalR para toda la página, no una por categoría.
-  useBracketLiveUpdates(torneoId);
-
   const conLlaves = useMemo(() => (categorias ?? []).filter((c) => c.llavesGeneradas), [categorias]);
   const sinLlaves = useMemo(() => (categorias ?? []).filter((c) => !c.llavesGeneradas), [categorias]);
   const sinCategoria = useMemo(
@@ -63,13 +59,7 @@ export default function LlavesTorneoPage() {
 
   return (
     <section className="flex flex-col gap-8">
-      <header className="flex flex-col gap-2">
-        <BackLink to={`/torneos/${torneoId}/categorias`}>Volver a categorías</BackLink>
-        <h1 className="text-2xl leading-relaxed font-bold text-left">Llaves del torneo</h1>
-        {torneo && (
-          <p className="text-sm leading-relaxed text-muted-foreground text-left">{torneo.nombre}</p>
-        )}
-      </header>
+      <h2 className="text-xl leading-relaxed font-semibold text-left">Llaves</h2>
 
       {cargando && <div className="h-[600px] animate-pulse rounded-lg bg-muted" aria-hidden="true" />}
 
@@ -89,14 +79,13 @@ export default function LlavesTorneoPage() {
           {conLlaves.length === 0 ? (
             <p className="rounded-lg border bg-card p-4 text-sm leading-relaxed text-muted-foreground">
               Ninguna categoría de este torneo tiene llaves generadas todavía.
-              {esCoordinador && ' Volvé a categorías y usá “Generar llaves”.'}
             </p>
           ) : (
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
               <aside className="flex flex-col gap-4 lg:col-span-4">
-                <h2 className="text-base leading-relaxed font-semibold text-left">
+                <h3 className="text-base leading-relaxed font-semibold text-left">
                   Categorías con llaves ({conLlaves.length})
-                </h2>
+                </h3>
                 <CategoriaLlaveNav
                   torneoId={torneoId}
                   categorias={conLlaves}
@@ -108,9 +97,9 @@ export default function LlavesTorneoPage() {
                 {seleccionada && (
                   <>
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <h2 className="text-xl leading-relaxed font-semibold text-left">
+                      <h3 className="text-lg leading-relaxed font-semibold text-left">
                         {seleccionada.nombre}
-                      </h2>
+                      </h3>
                       <TextLink to={`/torneos/${torneoId}/categorias/${seleccionada.id}/llaves`}>
                         Ver solo esta categoría →
                       </TextLink>
@@ -124,9 +113,9 @@ export default function LlavesTorneoPage() {
 
           {sinLlaves.length > 0 && (
             <section className="flex flex-col gap-4 border-t pt-8">
-              <h2 className="text-xl leading-relaxed font-semibold text-left">
+              <h3 className="text-lg leading-relaxed font-semibold text-left">
                 Categorías sin llaves ({sinLlaves.length})
-              </h2>
+              </h3>
               <ul className="flex flex-col gap-2">
                 {sinLlaves.map((categoria) => (
                   <li
@@ -149,9 +138,9 @@ export default function LlavesTorneoPage() {
               expone los datos personales de todos los inscriptos del torneo. */}
           {esCoordinador && (competidores ?? []).length > 0 && (
             <section className="flex flex-col gap-4 border-t pt-8">
-              <h2 className="text-xl leading-relaxed font-semibold text-left">
+              <h3 className="text-lg leading-relaxed font-semibold text-left">
                 Competidores sin categoría ({sinCategoria.length})
-              </h2>
+              </h3>
               <CompetidoresSinCategoria
                 torneoId={torneoId}
                 competidores={sinCategoria}

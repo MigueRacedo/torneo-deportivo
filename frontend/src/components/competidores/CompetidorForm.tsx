@@ -260,7 +260,13 @@ export function CompetidorForm({ torneoId, competidor }: { torneoId: string; com
         </div>
       </div>
 
-      <Button type="submit" disabled={isPending} className="min-h-11 self-start px-6">
+      {/* El alta comparte página con la barra de próximo paso, que ya tiene el único botón rojo. */}
+      <Button
+        type="submit"
+        variant={esEdicion ? 'default' : 'secondary'}
+        disabled={isPending}
+        className="min-h-11 self-start px-6"
+      >
         {isPending
           ? esEdicion
             ? 'Guardando cambios…'

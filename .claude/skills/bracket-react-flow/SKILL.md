@@ -35,7 +35,8 @@ visualización. **El código es la fuente de verdad.**
    - Unitaria `/torneos/:id/categorias/:catId/llaves` → operar un bracket.
    - Consolidada `/torneos/:id/llaves?categoria=<id>` → auditar el torneo. La categoría activa va **en la
      URL** (compartible, botón "atrás", refresh estable), no en `useState`.
-3. **SignalR: un `useBracketLiveUpdates(torneoId)` por página**, que invalida con
+3. **SignalR: un `useBracketLiveUpdates(torneoId)` por página** (la consolidada usa el de `TorneoLayout`; la
+   unitaria abre el suyo), que invalida con
    `bracketKeys.byTorneo` (prefijo), no con `detail`. El evento `MatchActualizado` es de alcance torneo:
    invalidar solo `detail` deja desactualizados los brackets que no se están mirando.
 4. **La vista consolidada la ven todos los roles**: solo puede consumir endpoints abiertos a todos

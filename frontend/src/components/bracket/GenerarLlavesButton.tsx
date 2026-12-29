@@ -7,10 +7,17 @@ import { ApiError } from '@/lib/api';
 import { cn } from '@/lib/utils';
 
 /**
- * Botón (CTA) que dispara la generación de llaves del torneo: clasifica a los competidores y arma los brackets.
+ * Botón que dispara la generación de llaves del torneo: clasifica a los competidores y arma los brackets.
  * Pide confirmación porque las llaves no se pueden rehacer. Muestra un resumen en un toast y lleva a la vista de llaves del torneo con el detalle completo.
+ * `variant`: rojo (`default`) si es el próximo paso del torneo; `outline` si es una acción secundaria.
  */
-export function GenerarLlavesButton({ torneoId }: { torneoId: string }) {
+export function GenerarLlavesButton({
+  torneoId,
+  variant = 'default',
+}: {
+  torneoId: string;
+  variant?: 'default' | 'outline';
+}) {
   const { mutate, isPending } = useGenerarLlaves(torneoId);
   const navigate = useNavigate();
 
@@ -39,7 +46,7 @@ export function GenerarLlavesButton({ torneoId }: { torneoId: string }) {
     <ConfirmDialog
       trigger={isPending ? 'Generando llaves…' : 'Generar llaves'}
       disabled={isPending}
-      triggerClassName={cn(buttonVariants(), 'self-start px-6')}
+      triggerClassName={cn(buttonVariants({ variant }), 'px-6')}
       title="Generar llaves"
       description="Se arma el cuadro de cada categoría que reciba 2 o más competidores. Esas categorías quedan bloqueadas y sus llaves no se pueden rehacer: antes de seguir, revisá que estén cargados todos los competidores."
       confirmLabel="Generar llaves"

@@ -132,7 +132,8 @@ export default function EditarCategoriaPage() {
 }
 ```
 
-- El `<main>` lo pone `AppShell` en `App.tsx`; cada página arranca en `<section>` con su `<h1>`.
+- El `<main>` lo pone `AppShell` en `App.tsx`; cada página arranca en `<section>` con su `<h1>`. Excepción: las
+  pestañas del torneo, donde el `<h1>` lo pone `TorneoLayout` y la sección arranca en `<h2>`.
 - Las acciones de planificación (cargar, editar, eliminar) se muestran solo con `torneo.estado === 'Borrador'`;
   si no, `AvisoPlanificacionCerrada` explica por qué.
 - Para precargar una edición, reutilizar el listado ya cacheado en vez de pedir el detalle.
@@ -145,6 +146,8 @@ export default function EditarCategoriaPage() {
   element={<RoleGuard roles={['Coordinador']}><EditarCategoriaPage /></RoleGuard>}
 />
 ```
+
+Una pestaña nueva del torneo se anida en la ruta de `TorneoLayout` y se agrega en `TorneoTabs`.
 
 Sin `roles`, la ruta queda abierta a cualquier usuario logueado (el `RoleGuard` exterior ya exige sesión).
 

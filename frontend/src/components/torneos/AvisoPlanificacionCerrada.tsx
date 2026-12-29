@@ -12,7 +12,7 @@ export function AvisoPlanificacionCerrada({ torneo, que }: { torneo: Torneo; que
       El torneo está <strong className="font-semibold">{torneo.estado}</strong>: {que} ya no se pueden cargar,
       editar ni eliminar.
       {torneo.estado === 'Activo' &&
-        ' Si todavía no registraste ganadores, podés volver a planificación desde Categorías.'}
+        ' Si todavía no registraste ganadores, podés usar “Volver a planificación” en la página del torneo.'}
     </p>
   );
 }

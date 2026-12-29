@@ -1,5 +1,4 @@
 import { useCallback } from 'react';
-import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { BracketView } from '@/components/bracket/BracketView';
 import { useBracket, useRegistrarGanador } from '@/hooks/useBracket';
@@ -64,14 +63,7 @@ export function BracketPanel({ torneoId, categoriaId }: { torneoId: string; cate
     <div className="flex flex-col gap-2">
       {esCoordinador && torneo?.estado === 'Borrador' && (
         <p className="text-sm leading-relaxed text-muted-foreground text-left">
-          El torneo está en Borrador. Para registrar ganadores, primero inicialo desde{' '}
-          <Link
-            to={`/torneos/${torneoId}/categorias`}
-            className="font-medium text-secondary underline underline-offset-4 focus-visible:outline focus-visible:outline-3 focus-visible:outline-secondary"
-          >
-            Categorías
-          </Link>
-          .
+          El torneo está en Borrador: vas a poder registrar ganadores cuando lo inicies.
         </p>
       )}
       {puedeRegistrar && (
