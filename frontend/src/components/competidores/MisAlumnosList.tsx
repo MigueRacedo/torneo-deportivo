@@ -42,7 +42,7 @@ export function MisAlumnosList({
   }
 
   return (
-    <div className="overflow-x-auto rounded-lg border">
+    <div className="overflow-x-auto rounded-lg border bg-card">
       <table className="w-full border-collapse text-left text-sm leading-relaxed">
         <thead className="bg-secondary text-secondary-foreground">
           <tr>

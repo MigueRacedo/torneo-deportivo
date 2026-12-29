@@ -1,12 +1,11 @@
 import { Link } from 'react-router-dom';
 import { formatearGraduacion } from '@/components/categorias/graduacion';
-import { useAuthStore } from '@/store/authStore';
 import type { Competidor } from '@/types';
 
 const SEXO_LABEL: Record<Competidor['sexo'], string> = { M: 'Masculino', F: 'Femenino' };
 
 /**
- * Competidores que quedaron sin categoría tras la generación de llaves.
+ * Competidores que todavía no tienen categoría: antes de generar las llaves, todos; después, los que no encajaron.
  *
  * Muestra los cuatro atributos que usa el clasificador (sexo, edad, peso y graduación) porque son
  * exactamente los que hay que comparar contra los rangos de las categorías para entender por qué
@@ -15,12 +14,13 @@ const SEXO_LABEL: Record<Competidor['sexo'], string> = { M: 'Masculino', F: 'Fem
 export function CompetidoresSinCategoria({
   torneoId,
   competidores,
+  puedeGestionar,
 }: {
   torneoId: string;
   competidores: Competidor[];
+  /** Si se puede editar a los competidores (torneo en Borrador). */
+  puedeGestionar: boolean;
 }) {
-  const esCoordinador = useAuthStore((state) => state.usuario?.rol === 'Coordinador');
-
   if (competidores.length === 0) {
     return (
       <p className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm leading-relaxed text-emerald-900">
@@ -32,11 +32,12 @@ export function CompetidoresSinCategoria({
   return (
     <div className="flex flex-col gap-4">
       <p className="text-sm leading-relaxed text-muted-foreground text-left">
-        Estos competidores no encajaron en los rangos de ninguna categoría, así que no entraron en ninguna
-        llave. Revisá sus datos o ajustá los rangos de las categorías que todavía no tienen llaves generadas.
+        Estos competidores no están en ninguna llave.
+        {puedeGestionar &&
+          ' Si ya generaste las llaves, es porque no encajan en los rangos de ninguna categoría: revisá sus datos o ajustá las categorías que todavía no tienen llaves.'}
       </p>
 
-      <div className="overflow-x-auto rounded-lg border">
+      <div className="overflow-x-auto rounded-lg border bg-card">
         <table className="w-full border-collapse text-left text-sm leading-relaxed">
           <thead className="bg-secondary text-secondary-foreground">
             <tr>
@@ -46,7 +47,7 @@ export function CompetidoresSinCategoria({
               <th scope="col" className="px-4 py-2 font-semibold">Peso</th>
               <th scope="col" className="px-4 py-2 font-semibold">Graduación</th>
               <th scope="col" className="px-4 py-2 font-semibold">Escuela</th>
-              {esCoordinador && (
+              {puedeGestionar && (
                 <th scope="col" className="px-4 py-2 font-semibold">Acciones</th>
               )}
             </tr>
@@ -60,7 +61,7 @@ export function CompetidoresSinCategoria({
                 <td className="px-4 py-2">{competidor.peso} kg</td>
                 <td className="px-4 py-2">{formatearGraduacion(competidor.graduacion)}</td>
                 <td className="px-4 py-2">{competidor.escuela}</td>
-                {esCoordinador && (
+                {puedeGestionar && (
                   <td className="px-4 py-2">
                     <Link
                       to={`/torneos/${torneoId}/competidores/${competidor.id}/editar`}

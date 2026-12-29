@@ -1,6 +1,9 @@
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { CategoriaForm } from '@/components/categorias/CategoriaForm';
+import { AvisoPlanificacionCerrada } from '@/components/torneos/AvisoPlanificacionCerrada';
+import { BackLink } from '@/components/ui/text-link';
 import { useCategorias } from '@/hooks/useCategorias';
+import { useTorneo } from '@/hooks/useTorneos';
 import { ApiError } from '@/lib/api';
 
 /**
@@ -9,18 +12,16 @@ import { ApiError } from '@/lib/api';
  */
 export default function EditarCategoriaPage() {
   const { torneoId = '', categoriaId = '' } = useParams<{ torneoId: string; categoriaId: string }>();
-  const { data: categorias, isLoading, error } = useCategorias(torneoId);
+  const { data: categorias, isLoading: cargandoListado, error: errorListado } = useCategorias(torneoId);
+  const { data: torneo, isLoading: cargandoTorneo, error: errorTorneo } = useTorneo(torneoId);
+  const isLoading = cargandoListado || cargandoTorneo;
+  const error = errorListado ?? errorTorneo;
   const categoria = categorias?.find((c) => c.id === categoriaId);
 
   return (
     <section className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
-        <Link
-          to={`/torneos/${torneoId}/categorias`}
-          className="text-sm leading-relaxed text-secondary underline-offset-4 hover:underline"
-        >
-          ← Volver a categorías
-        </Link>
+        <BackLink to={`/torneos/${torneoId}/categorias`}>Volver a categorías</BackLink>
         <h1 className="text-2xl leading-relaxed font-bold text-left">Editar categoría</h1>
       </header>
 
@@ -41,7 +42,15 @@ export default function EditarCategoriaPage() {
         </p>
       )}
 
-      {categoria && <CategoriaForm torneoId={torneoId} categoria={categoria} />}
+      {categoria && torneo && <AvisoPlanificacionCerrada torneo={torneo} que="las categorías" />}
+      {categoria && torneo?.estado === 'Borrador' &&
+        (categoria.llavesGeneradas ? (
+          <p className="rounded-lg border bg-card p-4 text-sm leading-relaxed text-left">
+            Esta categoría ya tiene sus llaves generadas, así que no se puede editar.
+          </p>
+        ) : (
+          <CategoriaForm torneoId={torneoId} categoria={categoria} />
+        ))}
     </section>
   );
 }

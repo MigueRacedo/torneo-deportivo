@@ -1,5 +1,6 @@
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { BracketPanel } from '@/components/bracket/BracketPanel';
+import { BackLink, TextLink } from '@/components/ui/text-link';
 import { useBracket, useBracketLiveUpdates } from '@/hooks/useBracket';
 
 /**
@@ -17,24 +18,16 @@ export default function LlavesCategoriaPage() {
   return (
     <section className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
-        <Link
-          to={`/torneos/${torneoId}/categorias`}
-          className="text-sm leading-relaxed text-secondary underline-offset-4 hover:underline"
-        >
-          ← Volver a categorías
-        </Link>
+        <BackLink to={`/torneos/${torneoId}/categorias`}>Volver a categorías</BackLink>
         <h1 className="text-2xl leading-relaxed font-bold text-left">Llaves</h1>
         {bracket && (
           <p className="text-sm leading-relaxed text-muted-foreground text-left">
             {bracket.categoriaNombre}
           </p>
         )}
-        <Link
-          to={`/torneos/${torneoId}/llaves?categoria=${categoriaId}`}
-          className="text-sm leading-relaxed font-medium text-secondary underline-offset-4 hover:underline"
-        >
+        <TextLink to={`/torneos/${torneoId}/llaves?categoria=${categoriaId}`}>
           Ver todas las llaves del torneo →
-        </Link>
+        </TextLink>
       </header>
 
       <BracketPanel torneoId={torneoId} categoriaId={categoriaId} />

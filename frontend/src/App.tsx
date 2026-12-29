@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Link, Navigate, Route, Routes } from 'react-router-dom';
 import { RoleGuard } from '@/components/layout/RoleGuard';
 import LoginPage from '@/routes/login';
 import CategoriasPage from '@/routes/torneos/$torneoId/categorias';
@@ -21,8 +21,13 @@ function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col">
       <header className="bg-secondary text-secondary-foreground">
-        <nav className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
-          <span className="text-lg leading-relaxed font-bold">TorneoApp</span>
+        <nav className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-4">
+          <Link
+            to="/torneos"
+            className="inline-flex min-h-11 shrink-0 items-center text-lg leading-relaxed font-bold focus-visible:outline focus-visible:outline-3 focus-visible:outline-white"
+          >
+            TorneoApp
+          </Link>
           {usuario && (
             <div className="flex items-center gap-4">
               <span className="text-sm leading-relaxed">
@@ -31,7 +36,7 @@ function AppShell({ children }: { children: ReactNode }) {
               <button
                 type="button"
                 onClick={logout}
-                className="flex min-h-11 items-center rounded-md px-3 text-sm font-medium underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-3 focus-visible:outline-white"
+                className="flex min-h-11 shrink-0 items-center rounded-md px-2 text-sm font-medium underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-3 focus-visible:outline-white"
               >
                 Cerrar sesión
               </button>

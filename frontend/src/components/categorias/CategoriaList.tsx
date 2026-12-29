@@ -13,7 +13,7 @@ function CategoriaListSkeleton() {
 }
 
 /** Lista las categorías del torneo; maneja estados de carga, error y lista vacía. */
-export function CategoriaList({ torneoId }: { torneoId: string }) {
+export function CategoriaList({ torneoId, puedeGestionar }: { torneoId: string; puedeGestionar: boolean }) {
   const { data: categorias, isLoading, error } = useCategorias(torneoId);
 
   if (isLoading) return <CategoriaListSkeleton />;
@@ -32,7 +32,8 @@ export function CategoriaList({ torneoId }: { torneoId: string }) {
   if (!categorias || categorias.length === 0) {
     return (
       <p className="text-sm leading-relaxed text-muted-foreground">
-        Todavía no hay categorías en este torneo. Cargá la primera con el formulario de abajo.
+        Todavía no hay categorías en este torneo.
+        {puedeGestionar && ' Cargá la primera con el formulario de abajo.'}
       </p>
     );
   }
@@ -41,7 +42,7 @@ export function CategoriaList({ torneoId }: { torneoId: string }) {
     <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
       {categorias.map((categoria) => (
         <li key={categoria.id}>
-          <CategoriaCard categoria={categoria} />
+          <CategoriaCard categoria={categoria} puedeGestionar={puedeGestionar} />
         </li>
       ))}
     </ul>

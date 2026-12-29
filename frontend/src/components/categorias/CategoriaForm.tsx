@@ -7,14 +7,11 @@ import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select } from '@/components/ui/select';
 import { useCrearCategoria, useEditarCategoria } from '@/hooks/useCategorias';
 import { ApiError } from '@/lib/api';
 import { GRADUACIONES, type Categoria } from '@/types';
 import { formatearGraduacion } from './graduacion';
-
-// Estilo compartido para los <select> nativos (coincide con el <Input> de shadcn).
-const selectClass =
-  'min-h-11 w-full rounded-lg border border-input bg-transparent px-2.5 py-1 text-base transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm';
 
 const indiceGraduacion = (g: string) => GRADUACIONES.indexOf(g as (typeof GRADUACIONES)[number]);
 
@@ -168,23 +165,22 @@ export function CategoriaForm({ torneoId, categoria }: { torneoId: string; categ
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <div className="flex flex-col gap-2">
           <Label htmlFor="tipoCompetencia">Tipo de competencia</Label>
-          <select
+          <Select
             id="tipoCompetencia"
-            className={selectClass}
             aria-invalid={Boolean(errors.tipoCompetencia)}
             {...register('tipoCompetencia')}
           >
             <option value="Combate">Combate</option>
             <option value="Formas">Formas</option>
-          </select>
+          </Select>
         </div>
 
         <div className="flex flex-col gap-2">
           <Label htmlFor="sexo">Sexo</Label>
-          <select id="sexo" className={selectClass} aria-invalid={Boolean(errors.sexo)} {...register('sexo')}>
+          <Select id="sexo" aria-invalid={Boolean(errors.sexo)} {...register('sexo')}>
             <option value="M">Masculino</option>
             <option value="F">Femenino</option>
-          </select>
+          </Select>
         </div>
       </div>
 
@@ -287,19 +283,18 @@ export function CategoriaForm({ torneoId, categoria }: { torneoId: string; categ
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
           <div className="flex flex-col gap-2">
             <Label htmlFor="rangoGraduacionMin">Graduación mínima</Label>
-            <select id="rangoGraduacionMin" className={selectClass} {...register('rangoGraduacionMin')}>
+            <Select id="rangoGraduacionMin" {...register('rangoGraduacionMin')}>
               {GRADUACIONES.map((g) => (
                 <option key={g} value={g}>
                   {formatearGraduacion(g)}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
           <div className="flex flex-col gap-2">
             <Label htmlFor="rangoGraduacionMax">Graduación máxima</Label>
-            <select
+            <Select
               id="rangoGraduacionMax"
-              className={selectClass}
               aria-invalid={Boolean(errors.rangoGraduacionMax)}
               aria-describedby={errors.rangoGraduacionMax ? 'grad-max-error' : undefined}
               {...register('rangoGraduacionMax')}
@@ -309,7 +304,7 @@ export function CategoriaForm({ torneoId, categoria }: { torneoId: string; categ
                   {formatearGraduacion(g)}
                 </option>
               ))}
-            </select>
+            </Select>
             {errors.rangoGraduacionMax && (
               <p id="grad-max-error" className="text-sm leading-relaxed text-destructive">
                 {errors.rangoGraduacionMax.message}

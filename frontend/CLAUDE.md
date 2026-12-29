@@ -18,7 +18,7 @@ src/
 ├── main.tsx           # QueryClientProvider + BrowserRouter + Toaster
 ├── routes/            # Páginas (export default). El "$param" del nombre de archivo es solo convención
 ├── components/
-│   ├── ui/            # shadcn (button, card, input, label, sonner, confirm-dialog) — no editar a mano
+│   ├── ui/            # shadcn + propios (confirm-dialog, select, text-link). button e input están adaptados: no regenerarlos
 │   ├── layout/        # RoleGuard
 │   ├── auth/ · torneos/ · categorias/ · competidores/
 │   └── bracket/       # React Flow: BracketView, MatchNode, BracketPanel, bracketLayout…

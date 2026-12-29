@@ -19,7 +19,11 @@ Basado en `requerimientos de UX-UI.txt` (raíz). Son reglas obligatorias, no sug
 `--primary` es el **rojo** (CTA), `--secondary` el **azul**, `--destructive` el rojo de error. Usar las
 clases `bg-primary`, `bg-secondary`, `text-destructive`, etc. **Nunca hardcodear colores** en componentes.
 
-- Contraste texto/fondo ≥ **4.5:1** (medirlo, no a ojo).
+- El fondo de página (`--background`) es un gris muy claro y las cards, tablas y campos van en blanco
+  (`bg-card`), para que se despeguen. No poner contenido en cajas `bg-background`.
+- Contraste texto/fondo ≥ **4.5:1**; bordes de campos (`--input`) y foco (`--ring`, azul) ≥ **3:1**. Medirlo,
+  no a ojo. No usar los tokens con transparencia (`/50`, `/80`) en foco, texto ni hover de botones: así se
+  perdía el contraste.
 - **Nunca comunicar un estado solo con color**: siempre con texto o ícono además (ej.: ganador = verde + "✓ Ganó").
 - Botones "Eliminar": atenuados (`text-muted-foreground`) en reposo y rojos en hover o foco. Pintar de rojo
   cada borrar de una lista destacaría justo la acción más peligrosa.
@@ -41,13 +45,17 @@ clases `bg-primary`, `bg-secondary`, `text-destructive`, etc. **Nunca hardcodear
 
 - Áreas interactivas de **44×44px** (`min-h-11 min-w-11`); 24×24px es el mínimo absoluto.
 - **Foco visible siempre.** Prohibido `outline-none` o `focus:outline-none` sin reemplazo; usar
-  `focus-visible:ring-2 focus-visible:ring-offset-2` o `focus-visible:outline`.
+  `focus-visible:outline focus-visible:outline-3`. `Button`, `Input`, `Select`, `TextLink` y `BackLink`
+  (`components/ui/`) ya traen foco y 44px: usarlos antes que repetir clases.
 
 ## 5. Prevención de errores y formularios
 
-- Acciones irreversibles (declarar ganador, cambiar el estado del torneo, eliminar) → **confirmación**
+- Acciones irreversibles (declarar ganador, generar llaves, cambiar el estado del torneo, eliminar) → **confirmación**
   con `ConfirmDialog` (`components/ui/confirm-dialog.tsx`) o Deshacer. El backend borra físicamente:
-  la confirmación es la única red de contención.
+  la confirmación es la única red de contención. Si la acción no elimina, pasar `confirmLabel` con el verbo
+  real y `confirmVariant="default"` (el texto por defecto es "Eliminar").
+- **No ofrecer acciones que el backend va a rechazar** por el estado del torneo: ocultarlas y explicar el
+  motivo (`AvisoPlanificacionCerrada`).
 - Todo `<input>` o `<select>` con `<Label>` visible asociado (`htmlFor`/`id`). El placeholder no reemplaza al label.
 - Errores **específicos y accionables**, nunca "Se produjo un error". Del backend, el mensaje sale de
   `extraerMensajeError` (`lib/api.ts`), nunca de `body.message`.

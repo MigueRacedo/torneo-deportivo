@@ -191,6 +191,9 @@ Queda como deuda suelta:
   **Ya no es latente**: con H0005 verificado E2E hay llaves con datos reales, así que es reproducible.
 - Validación de encaje del competidor en su categoría también en edición (hoy la clasificación es solo al generar).
 - Nombres de propiedad en errores de validación de rangos aparecen como `RangoEdadMin.Value` (cosmético).
+- **No se puede editar un torneo el mismo día o después de su fecha**: "la fecha debe ser posterior a hoy" también
+  se valida al editar (`TorneoForm.tsx` y `UpdateTorneoCommandValidator.cs`), así que un torneo Activo no puede
+  corregir ni el lugar. Además el frontend calcula "hoy" en UTC: desde las 21 h rechaza la fecha de mañana.
 - `frontend`: 1 warning de lint preexistente en `CategoriaForm` (`watch()` de React Hook Form es
   incompatible con el React Compiler y saltea la memoización del componente).
 - `backend`: 1 warning de compilación CS8604 en `LoginCommandHandler.cs:36`. Es un **falso positivo**: si el

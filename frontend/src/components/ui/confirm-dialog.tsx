@@ -15,6 +15,8 @@ interface ConfirmDialogProps {
   cancelLabel?: string;
   /** Acción a ejecutar al confirmar (típicamente una mutación). */
   onConfirm: () => void;
+  /** Deshabilita el disparador (por ej. mientras la mutación está en curso). */
+  disabled?: boolean;
   /** Clase del disparador; por defecto un botón de texto destructivo. */
   triggerClassName?: string;
 }
@@ -36,11 +38,14 @@ export function ConfirmDialog({
   confirmVariant = 'destructive',
   cancelLabel = 'Cancelar',
   onConfirm,
+  disabled,
   triggerClassName,
 }: ConfirmDialogProps) {
   return (
     <AlertDialog.Root>
-      <AlertDialog.Trigger className={triggerClassName ?? defaultTriggerClass}>{trigger}</AlertDialog.Trigger>
+      <AlertDialog.Trigger disabled={disabled} className={triggerClassName ?? defaultTriggerClass}>
+        {trigger}
+      </AlertDialog.Trigger>
       <AlertDialog.Portal>
         <AlertDialog.Backdrop className="fixed inset-0 z-50 bg-black/40 transition-opacity data-ending-style:opacity-0 data-starting-style:opacity-0" />
         <AlertDialog.Popup className="fixed top-1/2 left-1/2 z-50 flex w-[min(28rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col gap-6 rounded-lg border bg-card p-6 text-card-foreground shadow-lg transition-[opacity,scale] data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0">

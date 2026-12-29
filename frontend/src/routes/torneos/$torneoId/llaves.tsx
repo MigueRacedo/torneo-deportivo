@@ -1,8 +1,9 @@
 import { useMemo } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { BracketPanel } from '@/components/bracket/BracketPanel';
 import { CategoriaLlaveNav } from '@/components/bracket/CategoriaLlaveNav';
 import { CompetidoresSinCategoria } from '@/components/bracket/CompetidoresSinCategoria';
+import { BackLink, TextLink } from '@/components/ui/text-link';
 import { useBracketLiveUpdates } from '@/hooks/useBracket';
 import { useCategorias } from '@/hooks/useCategorias';
 import { useCompetidores } from '@/hooks/useCompetidores';
@@ -13,7 +14,8 @@ import { useAuthStore } from '@/store/authStore';
 /** Explica por qué una categoría no llegó a tener bracket, según cuántos competidores le tocaron. */
 function motivoSinLlaves(total: number): string {
   if (total === 1) return 'Un solo competidor: es campeón directo, no hay bracket que armar.';
-  return 'Ningún competidor encajó en sus rangos.';
+  if (total === 0) return 'Sin competidores: todavía no se generaron las llaves o nadie encaja en sus rangos.';
+  return 'Todavía no se generaron sus llaves.';
 }
 
 /**
@@ -62,12 +64,7 @@ export default function LlavesTorneoPage() {
   return (
     <section className="flex flex-col gap-8">
       <header className="flex flex-col gap-2">
-        <Link
-          to={`/torneos/${torneoId}/categorias`}
-          className="text-sm leading-relaxed text-secondary underline-offset-4 hover:underline"
-        >
-          ← Volver a categorías
-        </Link>
+        <BackLink to={`/torneos/${torneoId}/categorias`}>Volver a categorías</BackLink>
         <h1 className="text-2xl leading-relaxed font-bold text-left">Llaves del torneo</h1>
         {torneo && (
           <p className="text-sm leading-relaxed text-muted-foreground text-left">{torneo.nombre}</p>
@@ -114,12 +111,9 @@ export default function LlavesTorneoPage() {
                       <h2 className="text-xl leading-relaxed font-semibold text-left">
                         {seleccionada.nombre}
                       </h2>
-                      <Link
-                        to={`/torneos/${torneoId}/categorias/${seleccionada.id}/llaves`}
-                        className="text-sm leading-relaxed font-medium text-secondary underline-offset-4 hover:underline"
-                      >
+                      <TextLink to={`/torneos/${torneoId}/categorias/${seleccionada.id}/llaves`}>
                         Ver solo esta categoría →
-                      </Link>
+                      </TextLink>
                     </div>
                     <BracketPanel torneoId={torneoId} categoriaId={seleccionada.id} />
                   </>
@@ -153,12 +147,16 @@ export default function LlavesTorneoPage() {
 
           {/* Solo el Coordinador: es información de gestión (a quién hay que corregir) y además
               expone los datos personales de todos los inscriptos del torneo. */}
-          {esCoordinador && (
+          {esCoordinador && (competidores ?? []).length > 0 && (
             <section className="flex flex-col gap-4 border-t pt-8">
               <h2 className="text-xl leading-relaxed font-semibold text-left">
                 Competidores sin categoría ({sinCategoria.length})
               </h2>
-              <CompetidoresSinCategoria torneoId={torneoId} competidores={sinCategoria} />
+              <CompetidoresSinCategoria
+                torneoId={torneoId}
+                competidores={sinCategoria}
+                puedeGestionar={torneo?.estado === 'Borrador'}
+              />
             </section>
           )}
         </>

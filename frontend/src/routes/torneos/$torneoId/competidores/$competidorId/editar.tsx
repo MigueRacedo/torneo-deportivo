@@ -1,6 +1,9 @@
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { CompetidorForm } from '@/components/competidores/CompetidorForm';
+import { AvisoPlanificacionCerrada } from '@/components/torneos/AvisoPlanificacionCerrada';
+import { BackLink } from '@/components/ui/text-link';
 import { useCompetidores } from '@/hooks/useCompetidores';
+import { useTorneo } from '@/hooks/useTorneos';
 import { ApiError } from '@/lib/api';
 
 /**
@@ -9,18 +12,16 @@ import { ApiError } from '@/lib/api';
  */
 export default function EditarCompetidorPage() {
   const { torneoId = '', competidorId = '' } = useParams<{ torneoId: string; competidorId: string }>();
-  const { data: competidores, isLoading, error } = useCompetidores(torneoId);
+  const { data: competidores, isLoading: cargandoListado, error: errorListado } = useCompetidores(torneoId);
+  const { data: torneo, isLoading: cargandoTorneo, error: errorTorneo } = useTorneo(torneoId);
+  const isLoading = cargandoListado || cargandoTorneo;
+  const error = errorListado ?? errorTorneo;
   const competidor = competidores?.find((c) => c.id === competidorId);
 
   return (
     <section className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
-        <Link
-          to={`/torneos/${torneoId}/competidores`}
-          className="text-sm leading-relaxed text-secondary underline-offset-4 hover:underline"
-        >
-          ← Volver a competidores
-        </Link>
+        <BackLink to={`/torneos/${torneoId}/competidores`}>Volver a competidores</BackLink>
         <h1 className="text-2xl leading-relaxed font-bold text-left">Editar competidor</h1>
       </header>
 
@@ -41,7 +42,10 @@ export default function EditarCompetidorPage() {
         </p>
       )}
 
-      {competidor && <CompetidorForm torneoId={torneoId} competidor={competidor} />}
+      {competidor && torneo && <AvisoPlanificacionCerrada torneo={torneo} que="los competidores" />}
+      {competidor && torneo?.estado === 'Borrador' && (
+        <CompetidorForm torneoId={torneoId} competidor={competidor} />
+      )}
     </section>
   );
 }

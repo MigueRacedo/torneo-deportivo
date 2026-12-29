@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button';
 import { useTorneos } from '@/hooks/useTorneos';
 import { ApiError } from '@/lib/api';
+import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/store/authStore';
 import { TorneoCard } from './TorneoCard';
 
@@ -24,9 +25,9 @@ export function TorneoList() {
       <header className="flex items-center justify-between gap-4">
         <h1 className="text-2xl leading-relaxed font-bold text-left">Torneos</h1>
         {esCoordinador && (
-          <Button render={<Link to="/torneos/nuevo" />} className="min-h-11 px-6">
+          <Link to="/torneos/nuevo" className={cn(buttonVariants(), 'px-6')}>
             Nuevo torneo
-          </Button>
+          </Link>
         )}
       </header>
 

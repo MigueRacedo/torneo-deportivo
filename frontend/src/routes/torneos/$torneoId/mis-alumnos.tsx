@@ -1,5 +1,6 @@
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { MisAlumnosList } from '@/components/competidores/MisAlumnosList';
+import { BackLink } from '@/components/ui/text-link';
 import { useMisCompetidores } from '@/hooks/useCompetidores';
 import { useTorneo } from '@/hooks/useTorneos';
 import { ApiError } from '@/lib/api';
@@ -20,9 +21,7 @@ export default function MisAlumnosPage() {
   return (
     <section className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
-        <Link to="/torneos" className="text-sm leading-relaxed text-secondary underline-offset-4 hover:underline">
-          ← Volver a torneos
-        </Link>
+        <BackLink to="/torneos">Volver a torneos</BackLink>
         <h1 className="text-2xl leading-relaxed font-bold text-left">Mis alumnos</h1>
         {torneo && (
           <p className="text-sm leading-relaxed text-muted-foreground text-left">{torneo.nombre}</p>

@@ -3,7 +3,6 @@ import { toast } from 'sonner';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useEliminarCategoria } from '@/hooks/useCategorias';
 import { ApiError } from '@/lib/api';
-import { useAuthStore } from '@/store/authStore';
 import type { Categoria } from '@/types';
 import { formatearGraduacion } from './graduacion';
 
@@ -44,8 +43,8 @@ function textoGraduacion(min: string, max: string): string {
   return desde === hasta ? desde : `${desde} a ${hasta}`;
 }
 
-export function CategoriaCard({ categoria }: { categoria: Categoria }) {
-  const esCoordinador = useAuthStore((state) => state.usuario?.rol === 'Coordinador');
+/** Card de una categoría. `puedeGestionar`: Coordinador con el torneo en Borrador; si no, el backend da 409. */
+export function CategoriaCard({ categoria, puedeGestionar }: { categoria: Categoria; puedeGestionar: boolean }) {
   const eliminar = useEliminarCategoria(categoria.torneoId);
   const edad = textoRango(categoria.rangoEdadMin, categoria.rangoEdadMax, 'años') ?? 'Todas las edades';
   const peso = textoRango(categoria.rangoPesoMin, categoria.rangoPesoMax, 'kg');
@@ -112,7 +111,7 @@ export function CategoriaCard({ categoria }: { categoria: Categoria }) {
           </Link>
         )}
         {/* Con llaves generadas, la categoría queda bloqueada para edición/eliminación. */}
-        {esCoordinador && !categoria.llavesGeneradas && (
+        {puedeGestionar && !categoria.llavesGeneradas && (
           <>
             <Link
               to={`/torneos/${categoria.torneoId}/categorias/${categoria.id}/editar`}

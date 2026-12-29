@@ -7,13 +7,10 @@ import { formatearGraduacion } from '@/components/categorias/graduacion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select } from '@/components/ui/select';
 import { useCargarCompetidor, useEditarCompetidor } from '@/hooks/useCompetidores';
 import { ApiError } from '@/lib/api';
 import { GRADUACIONES, type Competidor } from '@/types';
-
-// Estilo compartido para los <select> nativos (coincide con el <Input> de shadcn).
-const selectClass =
-  'min-h-11 w-full rounded-lg border border-input bg-transparent px-2.5 py-1 text-base transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm';
 
 const competidorSchema = z.object({
   nombre: z.string().trim().min(1, 'El nombre es obligatorio.').max(150, 'Máximo 150 caracteres.'),
@@ -136,10 +133,10 @@ export function CompetidorForm({ torneoId, competidor }: { torneoId: string; com
 
       <div className="flex flex-col gap-2">
         <Label htmlFor="sexo">Sexo</Label>
-        <select id="sexo" className={selectClass} aria-invalid={Boolean(errors.sexo)} {...register('sexo')}>
+        <Select id="sexo" aria-invalid={Boolean(errors.sexo)} {...register('sexo')}>
           <option value="M">Masculino</option>
           <option value="F">Femenino</option>
-        </select>
+        </Select>
       </div>
 
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
@@ -200,9 +197,8 @@ export function CompetidorForm({ torneoId, competidor }: { torneoId: string; com
 
       <div className="flex flex-col gap-2">
         <Label htmlFor="graduacion">Graduación</Label>
-        <select
+        <Select
           id="graduacion"
-          className={selectClass}
           aria-invalid={Boolean(errors.graduacion)}
           {...register('graduacion')}
         >
@@ -211,7 +207,7 @@ export function CompetidorForm({ torneoId, competidor }: { torneoId: string; com
               {formatearGraduacion(g)}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
 
       <div className="flex flex-col gap-2">

@@ -38,6 +38,8 @@ export function useBracketLiveUpdates(torneoId: string) {
     const connection = crearConexionBracket(torneoId);
     connection.on('MatchActualizado', () => {
       qc.invalidateQueries({ queryKey: bracketKeys.byTorneo(torneoId) });
+      // El estado de la categoría (En curso, Finalizada) se deriva de sus matches.
+      qc.invalidateQueries({ queryKey: categoriaKeys.byTorneo(torneoId) });
     });
     return () => {
       connection.off('MatchActualizado');
@@ -59,12 +61,15 @@ export function useGenerarLlaves(torneoId: string) {
   });
 }
 
-/** Registra el ganador de un match e invalida el bracket de la categoría. */
+/** Registra el ganador de un match e invalida el bracket y las categorías (su estado deriva de los matches). */
 export function useRegistrarGanador(torneoId: string, categoriaId: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: ({ llaveId, ganadorId }: { llaveId: string; ganadorId: string }) =>
       api.llaves.registrarGanador(torneoId, llaveId, ganadorId),
-    onSuccess: () => qc.invalidateQueries({ queryKey: bracketKeys.detail(torneoId, categoriaId) }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: bracketKeys.detail(torneoId, categoriaId) });
+      qc.invalidateQueries({ queryKey: categoriaKeys.byTorneo(torneoId) });
+    },
   });
 }

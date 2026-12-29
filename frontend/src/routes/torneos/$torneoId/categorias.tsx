@@ -1,8 +1,9 @@
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { GenerarLlavesButton } from '@/components/bracket/GenerarLlavesButton';
 import { TorneoEstadoActions } from '@/components/torneos/TorneoEstadoActions';
 import { CategoriaForm } from '@/components/categorias/CategoriaForm';
 import { CategoriaList } from '@/components/categorias/CategoriaList';
+import { BackLink, TextLink } from '@/components/ui/text-link';
 import { useCategorias } from '@/hooks/useCategorias';
 import { useTorneo } from '@/hooks/useTorneos';
 import { useAuthStore } from '@/store/authStore';
@@ -35,22 +36,18 @@ export default function CategoriasPage() {
   return (
     <section className="flex flex-col gap-8">
       <header className="flex flex-col gap-2">
-        <Link to="/torneos" className="text-sm leading-relaxed text-secondary underline-offset-4 hover:underline">
-          ← Volver a torneos
-        </Link>
+        <BackLink to="/torneos">Volver a torneos</BackLink>
         <h1 className="text-2xl leading-relaxed font-bold text-left">Categorías</h1>
         {torneo && (
           <p className="text-sm leading-relaxed text-muted-foreground text-left">{torneo.nombre}</p>
         )}
-        {/* Solo cuando hay al menos un bracket: si no, la vista consolidada estaría vacía. */}
-        {hayLlaves && (
-          <Link
-            to={`/torneos/${torneoId}/llaves`}
-            className="text-sm leading-relaxed font-medium text-secondary underline-offset-4 hover:underline"
-          >
-            Ver todas las llaves del torneo →
-          </Link>
-        )}
+        <div className="flex flex-wrap gap-x-6">
+          {esCoordinador && <TextLink to={`/torneos/${torneoId}/competidores`}>Ver competidores →</TextLink>}
+          {/* Solo cuando hay al menos un bracket: si no, la vista consolidada estaría vacía. */}
+          {hayLlaves && (
+            <TextLink to={`/torneos/${torneoId}/llaves`}>Ver todas las llaves del torneo →</TextLink>
+          )}
+        </div>
       </header>
 
       {/* La página es de gestión para el Coordinador y de consulta para Profesor y Director (H0006):
@@ -86,7 +83,7 @@ export default function CategoriasPage() {
         </section>
       )}
 
-      <CategoriaList torneoId={torneoId} />
+      <CategoriaList torneoId={torneoId} puedeGestionar={esCoordinador && enPlanificacion} />
 
       {esCoordinador && enPlanificacion && (
         <section className="flex flex-col gap-6 border-t pt-8">

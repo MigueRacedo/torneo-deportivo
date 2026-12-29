@@ -1,12 +1,14 @@
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useGenerarLlaves } from '@/hooks/useBracket';
 import { ApiError } from '@/lib/api';
+import { cn } from '@/lib/utils';
 
 /**
  * Botón (CTA) que dispara la generación de llaves del torneo: clasifica a los competidores y arma los brackets.
- * Muestra un resumen en un toast y lleva a la vista de llaves del torneo con el detalle completo.
+ * Pide confirmación porque las llaves no se pueden rehacer. Muestra un resumen en un toast y lleva a la vista de llaves del torneo con el detalle completo.
  */
 export function GenerarLlavesButton({ torneoId }: { torneoId: string }) {
   const { mutate, isPending } = useGenerarLlaves(torneoId);
@@ -34,8 +36,15 @@ export function GenerarLlavesButton({ torneoId }: { torneoId: string }) {
     });
 
   return (
-    <Button onClick={onGenerar} disabled={isPending} className="min-h-11 self-start px-6">
-      {isPending ? 'Generando llaves…' : 'Generar llaves'}
-    </Button>
+    <ConfirmDialog
+      trigger={isPending ? 'Generando llaves…' : 'Generar llaves'}
+      disabled={isPending}
+      triggerClassName={cn(buttonVariants(), 'self-start px-6')}
+      title="Generar llaves"
+      description="Se arma el cuadro de cada categoría que reciba 2 o más competidores. Esas categorías quedan bloqueadas y sus llaves no se pueden rehacer: antes de seguir, revisá que estén cargados todos los competidores."
+      confirmLabel="Generar llaves"
+      confirmVariant="default"
+      onConfirm={onGenerar}
+    />
   );
 }

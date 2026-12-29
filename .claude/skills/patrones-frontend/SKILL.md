@@ -120,7 +120,7 @@ export default function EditarCategoriaPage() {
   return (
     <section className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
-        <Link to={`/torneos/${torneoId}/categorias`} className="text-sm text-secondary hover:underline">← Volver a categorías</Link>
+        <BackLink to={`/torneos/${torneoId}/categorias`}>Volver a categorías</BackLink>
         <h1 className="text-2xl leading-relaxed font-bold">Editar categoría</h1>
       </header>
       {isLoading && <div className="h-96 animate-pulse rounded-lg bg-muted" aria-hidden="true" />}
@@ -133,6 +133,8 @@ export default function EditarCategoriaPage() {
 ```
 
 - El `<main>` lo pone `AppShell` en `App.tsx`; cada página arranca en `<section>` con su `<h1>`.
+- Las acciones de planificación (cargar, editar, eliminar) se muestran solo con `torneo.estado === 'Borrador'`;
+  si no, `AvisoPlanificacionCerrada` explica por qué.
 - Para precargar una edición, reutilizar el listado ya cacheado en vez de pedir el detalle.
 
 ## Ruta en App.tsx
