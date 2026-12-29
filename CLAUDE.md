@@ -91,7 +91,7 @@ sus matches** (skill `algoritmo-llaves`).
 | ID | Título | Pts | Estado |
 |---|---|---|---|
 | H0001–H0007 | Torneo, categorías, competidores, llaves, vistas del Profesor | — | ✅ |
-| H0009 | Ciclo de vida del torneo | 8 | ✅ (falta verificar E2E y aplicar la migración `CategoriaEstado`) |
+| H0009 | Ciclo de vida del torneo | 8 | ✅ (falta probar E2E la vuelta a Borrador y el cierre forzado) |
 | H0010 | Rehacer llaves de una categoría | 5 | Siguiente |
 | H0012 | Categoría desierta | 3 | Pendiente |
 | H0014 | Catálogo de escuelas (FK) | 8 | Pendiente |
@@ -101,7 +101,8 @@ sus matches** (skill `algoritmo-llaves`).
 | H0011 | Doble participación Combate + Formas (N—N) | 13 | Pendiente |
 | H0013 | Tablas filtrables/ordenables/paginadas | 5 | Pendiente |
 
-El orden de la tabla es el de implementación; el porqué está en `docs/backlog.md`.
+El orden de la tabla es el de implementación; el porqué está en `docs/backlog.md`. **Antes de H0010 se está
+haciendo un rediseño de UX/UI en 4 pasos** (paso 1 hecho): plan en `docs/backlog.md` §"Rediseño de UX/UI".
 
 ## Usuarios demo (solo Development)
 

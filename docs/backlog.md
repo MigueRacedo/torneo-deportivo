@@ -60,12 +60,90 @@ cero retrabajo, mover H0008 después de H0011.
 ⚠️ **No solapar H0011 con H0014–H0016:** las dos cadenas migran `competidores`, y cada migración debería
 poder revisarse por separado.
 
-Acá abajo va el detalle de cada historia.
+Acá abajo va el rediseño de UX/UI en curso y después el detalle de cada historia.
 
 ---
 
-> H0009 (ciclo de vida) está implementada: ver `docs/H0009-ciclo-de-vida-del-torneo.pdf`. Falta
-> verificarla E2E y aplicar la migración `CategoriaEstado`.
+## Rediseño de UX/UI (en curso)
+
+**Origen:** pedido del usuario (2026-12-29) — "el home lo veo muy vacío, las cards los botones son todos
+links", "dentro de las categorías está todo junto", "como si a todo le faltara estilo". Sale de una revisión
+completa hecha con el subagente `revisor-ux`.
+
+| Paso | Qué | Estado |
+|---|---|---|
+| 1 | Base visual (tokens, foco, contraste, botones) y errores de uso | ✅ `1b8d01a` |
+| 2 | Página del torneo: encabezado, pestañas y próximo paso | **Siguiente** |
+| 3 | Categorías y Competidores: el listado primero, el alta aparte | Pendiente |
+| 4 | Home: torneos a todo el ancho, con datos útiles | Pendiente |
+
+No se cambia la paleta ni se unifican las dos vistas de llaves. Lo de abajo es propuesta: mostrar el plan de
+cada paso al usuario antes de escribir código.
+
+### Paso 2 — Página del torneo
+
+**Problema:** no hay un "lugar del torneo". Cada página repite su encabezado, sin fecha ni estado; en
+Categorías compiten tres botones rojos y el último paso (Iniciar) aparece primero.
+
+- `TorneoLayout` como ruta anidada en `App.tsx`: nombre como `h1`, fecha, lugar y badge de estado.
+- Pestañas en azul con `aria-current`: Competidores · Categorías · Llaves (Profesor: Mis alumnos · Categorías ·
+  Llaves; Director: Categorías · Llaves). Reemplazan a los enlaces "Ver competidores →" y "Ver todas las llaves →".
+- Una barra de "próximo paso" con una frase corta y **un solo botón rojo**, derivada del estado del torneo y de
+  `categorias[].estado`. Solo para el Coordinador:
+
+| Situación | Botón rojo | Secundarias | No mostrar |
+|---|---|---|---|
+| Borrador, sin categorías | Nueva categoría | — | Generar llaves, Iniciar |
+| Borrador, sin llaves | Generar llaves | Nueva categoría | Iniciar |
+| Borrador, con llaves | Iniciar torneo | Nueva categoría; Generar llaves si quedan categorías sin llaves | — |
+| Activo, con categorías sin terminar | Ninguno | Ver llaves (azul); Volver a planificación (solo sin resultados); Finalizar de todos modos | Alta, edición, Generar |
+| Activo, todo terminado | Finalizar torneo | Ver llaves | Volver a planificación, Finalizar de todos modos |
+| Finalizado | Ninguno | Ver llaves | Toda escritura |
+
+- Sin competidores cargados, el primer paso es cargarlos: falta decidir cómo entra en la tabla.
+- El texto largo de cada etapa va dentro del `ConfirmDialog`. En Finalizado hoy se repite la misma frase dos veces
+  (`categorias.tsx` y `TorneoEstadoActions.tsx`).
+- La página de categorías no avisa si falla la carga del torneo: el panel de estado y el formulario desaparecen.
+
+### Paso 3 — Categorías y Competidores
+
+- Título de sección con cantidad ("Categorías (n)") y, a la derecha, el botón de alta. Las cards pasan a `h3`.
+- El alta de categoría pasa a su propia ruta (`/torneos/:torneoId/categorias/nueva`, con `RoleGuard`), igual que
+  `editar`. Para competidores se carga en serie: evaluar panel lateral, devolver el foco a Nombre y conservar
+  escuela y responsable (hoy `reset` los borra).
+- Formularios con `max-w-2xl`: hoy los campos ocupan todo el ancho.
+- Columna Categoría en la tabla de competidores (verificar que el listado llene `categoriaNombre`). El filtro y el
+  orden son de H0013.
+- Criterio de botones: **rojo** = avanza el proceso, uno por vista · **azul** (`secondary`) = entrar a algo ·
+  **contorno** = navegación alternativa · **fantasma** = Editar y similares · **fantasma atenuado** = Eliminar, a la
+  derecha · **link** = navegación dentro del texto.
+
+### Paso 4 — Home
+
+- Con pocos torneos, filas a todo el ancho en vez de grilla de 3; agrupar En curso / En preparación / Finalizados.
+- Botón azul "Abrir torneo" como acción principal; Editar y Eliminar al pie.
+- Datos que ya existen: días que faltan (desde `fecha`), `imagenFlyer`, categorías con llaves y finalizadas
+  (`useCategorias` por torneo) y total de competidores (`useCompetidores`, solo Coordinador; sumar
+  `totalCompetidores` no sirve porque omite a los que no tienen categoría).
+- Datos que no existen: totales en `GET /torneos`. Si hay muchos torneos, conviene agregarlos a `TorneoResponse` en
+  vez de hacer una consulta por torneo.
+- Estados vacíos con ícono, texto y botón.
+
+### Hallazgos sueltos de la revisión
+
+- Componentes por extraer: `PageHeader`, `ErrorAlert` (la misma caja en 8 lugares), `EmptyState`, `FormField` y un
+  badge de estado del torneo. `components/ui/card.tsx` no se usa: usarlo o borrarlo.
+- Llaves: en la vista de una categoría, su nombre debería ser el `h1`. Los controles de zoom miden menos de 44px.
+- Los esqueletos de carga no se anuncian a lectores de pantalla y los errores no ofrecen "Reintentar".
+- Colores fijos `amber-*` y `emerald-*` en vez de tokens (`--warning`, `--success`).
+- En `CategoriaForm`, una edad con decimales muestra el mensaje de Zod en inglés.
+- El paso 1 no se probó con el usuario Profesor.
+
+---
+
+> H0009 (ciclo de vida) está implementada: ver `docs/H0009-ciclo-de-vida-del-torneo.pdf`. La migración está
+> aplicada y el usuario llevó un torneo de Borrador a Finalizado en la app (2026-12-29). Falta probar E2E la vuelta a
+> Borrador, "Finalizar de todos modos" y los rechazos.
 
 ### H0010 — Rehacer llaves de una categoría · 5 pts · Performance
 
