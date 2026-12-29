@@ -1,17 +1,22 @@
 import { useCallback } from 'react';
+import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { BracketView } from '@/components/bracket/BracketView';
 import { useBracket, useRegistrarGanador } from '@/hooks/useBracket';
+import { useTorneo } from '@/hooks/useTorneos';
 import { ApiError } from '@/lib/api';
 import { useAuthStore } from '@/store/authStore';
 
 /**
  * Panel con el bracket de una categoría: resuelve carga, error y vacío, y permite al Coordinador registrar
- * el ganador de un match. No abre la conexión SignalR — de eso se encarga `useBracketLiveUpdates` en la página,
+ * el ganador de un match mientras el torneo está Activo. No abre la conexión SignalR — de eso se encarga `useBracketLiveUpdates` en la página,
  * para no reabrir el socket cada vez que se cambia de categoría.
  */
 export function BracketPanel({ torneoId, categoriaId }: { torneoId: string; categoriaId: string }) {
   const esCoordinador = useAuthStore((state) => state.usuario?.rol === 'Coordinador');
+  const { data: torneo } = useTorneo(torneoId);
+  // Fuera de Activo el backend responde 409: no se ofrece una acción que va a fallar.
+  const puedeRegistrar = esCoordinador && torneo?.estado === 'Activo';
   const { data: bracket, isLoading, error } = useBracket(torneoId, categoriaId);
   const { mutate } = useRegistrarGanador(torneoId, categoriaId);
 
@@ -57,14 +62,26 @@ export function BracketPanel({ torneoId, categoriaId }: { torneoId: string; cate
 
   return (
     <div className="flex flex-col gap-2">
-      {esCoordinador && (
+      {esCoordinador && torneo?.estado === 'Borrador' && (
         <p className="text-sm leading-relaxed text-muted-foreground text-left">
-          Hacé clic en un competidor de un match para marcarlo ganador; avanza a la ronda siguiente.
+          El torneo está en Borrador. Para registrar ganadores, primero inicialo desde{' '}
+          <Link
+            to={`/torneos/${torneoId}/categorias`}
+            className="font-medium text-secondary underline underline-offset-4 focus-visible:outline focus-visible:outline-3 focus-visible:outline-secondary"
+          >
+            Categorías
+          </Link>
+          .
+        </p>
+      )}
+      {puedeRegistrar && (
+        <p className="text-sm leading-relaxed text-muted-foreground text-left">
+          Hacé clic en un competidor de un match para declararlo ganador. Te vamos a pedir confirmación.
         </p>
       )}
       <BracketView
         bracket={bracket}
-        puedeRegistrar={esCoordinador}
+        puedeRegistrar={puedeRegistrar}
         onRegistrarGanador={onRegistrarGanador}
       />
     </div>

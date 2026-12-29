@@ -191,9 +191,6 @@ Queda como deuda suelta:
   **Ya no es latente**: con H0005 verificado E2E hay llaves con datos reales, así que es reproducible.
 - Validación de encaje del competidor en su categoría también en edición (hoy la clasificación es solo al generar).
 - Nombres de propiedad en errores de validación de rangos aparecen como `RangoEdadMin.Value` (cosmético).
-- **Registrar ganador no pide confirmación**: el clic en `MatchNode` registra directo, pero un match no
-  se reabre, así que la regla de UX de acciones irreversibles exige `ConfirmDialog`. Detectado el 2026-12-18
-  al migrar las skills.
 - `frontend`: 1 warning de lint preexistente en `CategoriaForm` (`watch()` de React Hook Form es
   incompatible con el React Compiler y saltea la memoización del componente).
 - `backend`: 1 warning de compilación CS8604 en `LoginCommandHandler.cs:36`. Es un **falso positivo**: si el

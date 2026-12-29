@@ -67,6 +67,8 @@ export function TorneoEstadoActions({ torneo }: { torneo: Torneo }) {
           triggerClassName="inline-flex min-h-11 items-center rounded-md bg-primary px-6 text-sm font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline focus-visible:outline-3 focus-visible:outline-primary disabled:opacity-60"
           title={avance.label}
           description={avance.descripcion}
+          confirmLabel={avance.label}
+          confirmVariant="default"
           onConfirm={() => cambiar(avance.destino)}
         />
       )}
@@ -79,6 +81,8 @@ export function TorneoEstadoActions({ torneo }: { torneo: Torneo }) {
           triggerClassName="inline-flex min-h-11 items-center text-sm leading-relaxed font-medium text-muted-foreground underline-offset-4 hover:text-secondary hover:underline focus-visible:text-secondary focus-visible:outline focus-visible:outline-3 focus-visible:outline-secondary"
           title="Volver a planificación"
           description="El torneo vuelve a Borrador y se desbloquean categorías, competidores y llaves. Solo es posible si todavía no se registró ningún ganador."
+          confirmLabel="Volver a planificación"
+          confirmVariant="default"
           onConfirm={() => cambiar('Borrador')}
         />
       )}
@@ -89,6 +93,7 @@ export function TorneoEstadoActions({ torneo }: { torneo: Torneo }) {
           triggerClassName="inline-flex min-h-11 items-center text-sm leading-relaxed font-medium text-muted-foreground underline-offset-4 hover:text-destructive hover:underline focus-visible:text-destructive focus-visible:outline focus-visible:outline-3 focus-visible:outline-destructive"
           title="Finalizar con categorías sin terminar"
           description="Cierra el torneo aunque queden categorías sin resolver. Se usa cuando una categoría no llegó a disputarse. Esta acción no se puede deshacer."
+          confirmLabel="Finalizar de todos modos"
           onConfirm={() => cambiar('Finalizado', true)}
         />
       )}

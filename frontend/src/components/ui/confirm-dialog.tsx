@@ -8,7 +8,10 @@ interface ConfirmDialogProps {
   trigger: ReactNode;
   title: string;
   description: string;
+  /** Texto del botón que confirma; por defecto "Eliminar". Si la acción no elimina, hay que indicarlo. */
   confirmLabel?: string;
+  /** Estilo del botón que confirma; por defecto el destructivo. */
+  confirmVariant?: 'default' | 'destructive';
   cancelLabel?: string;
   /** Acción a ejecutar al confirmar (típicamente una mutación). */
   onConfirm: () => void;
@@ -30,6 +33,7 @@ export function ConfirmDialog({
   title,
   description,
   confirmLabel = 'Eliminar',
+  confirmVariant = 'destructive',
   cancelLabel = 'Cancelar',
   onConfirm,
   triggerClassName,
@@ -53,7 +57,7 @@ export function ConfirmDialog({
               {cancelLabel}
             </AlertDialog.Close>
             <AlertDialog.Close
-              className={cn(buttonVariants({ variant: 'destructive' }), 'min-h-11 px-4')}
+              className={cn(buttonVariants({ variant: confirmVariant }), 'min-h-11 px-4')}
               onClick={onConfirm}
             >
               {confirmLabel}

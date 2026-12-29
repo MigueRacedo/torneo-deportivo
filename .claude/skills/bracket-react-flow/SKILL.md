@@ -45,11 +45,10 @@ visualización. **El código es la fuente de verdad.**
 
 - BYE: un renglón "*Nombre* pasa directo", con otro estilo.
 - Ganador: fondo verde **y** "✓ Ganó". Nunca solo el color (WCAG, skill `ux-accesibilidad`).
-- Solo el Coordinador ve los botones para elegir ganador (`puedeRegistrar`), y solo con el torneo
-  **Activo** el backend acepta el registro.
-- Elegir ganador es irreversible (un match no se reabre), así que la regla de UX exige confirmación.
-  ⚠️ **Deuda:** hoy el clic registra directo, sin `ConfirmDialog`. Si se toca `MatchNode` o `BracketPanel`,
-  agregarla.
+- Solo el Coordinador ve los botones para elegir ganador, y solo con el torneo **Activo**
+  (`puedeRegistrar`, en `BracketPanel`): en otro estado el backend responde 409.
+- Elegir ganador es irreversible (un match no se reabre), así que `MatchNode` pasa por `ConfirmDialog`,
+  que nombra al ganador y al rival. No registrar directo con el clic.
 
 ## Notas
 

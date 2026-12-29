@@ -1,9 +1,10 @@
 import { Handle, Position, type Node, type NodeProps } from '@xyflow/react';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import type { Match, MatchCompetidor } from '@/types';
 
 export interface MatchNodeData {
   match: Match;
-  /** Si el usuario (Coordinador) puede registrar el ganador haciendo clic en un competidor. */
+  /** Si se puede registrar el ganador haciendo clic en un competidor (Coordinador, con el torneo Activo). */
   puedeRegistrar: boolean;
   onRegistrarGanador: (llaveId: string, ganadorId: string) => void;
   [key: string]: unknown;
@@ -34,12 +35,14 @@ export function MatchNode({ data }: NodeProps<MatchFlowNode>) {
         <ul className="divide-y">
           <CompetidorRow
             competidor={match.competidor1}
+            rival={match.competidor2}
             esGanador={Boolean(match.ganador && match.ganador.id === match.competidor1?.id)}
             habilitado={puedeRegistrar && !finalizado && Boolean(match.competidor1 && match.competidor2)}
             onElegir={() => match.competidor1 && onRegistrarGanador(match.id, match.competidor1.id)}
           />
           <CompetidorRow
             competidor={match.competidor2}
+            rival={match.competidor1}
             esGanador={Boolean(match.ganador && match.ganador.id === match.competidor2?.id)}
             habilitado={puedeRegistrar && !finalizado && Boolean(match.competidor1 && match.competidor2)}
             onElegir={() => match.competidor2 && onRegistrarGanador(match.id, match.competidor2.id)}
@@ -50,13 +53,19 @@ export function MatchNode({ data }: NodeProps<MatchFlowNode>) {
   );
 }
 
+/**
+ * Renglón de un competidor dentro del match. Si está habilitado, al elegirlo pide confirmación antes de
+ * declararlo ganador: un match no se reabre, así que un clic equivocado no tendría arreglo.
+ */
 function CompetidorRow({
   competidor,
+  rival,
   esGanador,
   habilitado,
   onElegir,
 }: {
   competidor?: MatchCompetidor | null;
+  rival?: MatchCompetidor | null;
   esGanador: boolean;
   habilitado: boolean;
   onElegir: () => void;
@@ -76,16 +85,18 @@ function CompetidorRow({
     esGanador ? 'bg-emerald-50 font-medium text-emerald-900' : 'text-foreground'
   }`;
 
-  if (habilitado && competidor) {
+  if (habilitado && competidor && rival) {
     return (
       <li>
-        <button
-          type="button"
-          onClick={onElegir}
-          className={`${clasesBase} min-h-11 hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-secondary`}
-        >
-          {contenido}
-        </button>
+        <ConfirmDialog
+          trigger={contenido}
+          triggerClassName={`${clasesBase} min-h-11 hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-secondary`}
+          title="Declarar ganador"
+          description={`¿Confirmás que ${competidor.nombreCompleto} le ganó a ${rival.nombreCompleto}? Una vez registrado, el resultado no se puede cambiar.`}
+          confirmLabel="Declarar ganador"
+          confirmVariant="default"
+          onConfirm={onElegir}
+        />
       </li>
     );
   }
