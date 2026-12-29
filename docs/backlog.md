@@ -196,6 +196,9 @@ Queda como deuda suelta:
   al migrar las skills.
 - `frontend`: 1 warning de lint preexistente en `CategoriaForm` (`watch()` de React Hook Form es
   incompatible con el React Compiler y saltea la memoización del componente).
+- `backend`: 1 warning de compilación CS8604 en `LoginCommandHandler.cs:36`. Es un **falso positivo**: si el
+  usuario es nulo, el handler lanza la excepción antes, pero el compilador no lo deduce a través de
+  `passwordValida`. Se va chequeando `usuario is null ||` directamente en el `if`.
 
 ---
 
