@@ -10,6 +10,7 @@ import LlavesCategoriaPage from '@/routes/torneos/$torneoId/categorias/$categori
 import LlavesTorneoPage from '@/routes/torneos/$torneoId/llaves';
 import MisAlumnosPage from '@/routes/torneos/$torneoId/mis-alumnos';
 import CompetidoresPage from '@/routes/torneos/$torneoId/competidores';
+import NuevoCompetidorPage from '@/routes/torneos/$torneoId/competidores/nuevo';
 import EditarCompetidorPage from '@/routes/torneos/$torneoId/competidores/$competidorId/editar';
 import EditarTorneoPage from '@/routes/torneos/$torneoId/editar';
 import NuevoTorneoPage from '@/routes/torneos/nuevo';
@@ -105,6 +106,14 @@ function App() {
                   <Route path="llaves" element={<LlavesTorneoPage />} />
                 </Route>
                 {/* Formularios y vista unitaria: fuera de las pestañas, con su propio "Volver". */}
+                <Route
+                  path="/torneos/:torneoId/competidores/nuevo"
+                  element={
+                    <RoleGuard roles={['Coordinador']}>
+                      <NuevoCompetidorPage />
+                    </RoleGuard>
+                  }
+                />
                 <Route
                   path="/torneos/:torneoId/competidores/:competidorId/editar"
                   element={

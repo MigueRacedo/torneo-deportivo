@@ -13,6 +13,9 @@ public interface ILlaveCompetenciaRepository
     /// <summary>Busca una llave por su id; devuelve null si no existe.</summary>
     Task<LlaveCompetencia?> GetByIdAsync(Guid id, CancellationToken ct);
 
+    /// <summary>Indica si un competidor figura en alguna llave (en cualquiera de los dos lados o como ganador).</summary>
+    Task<bool> ExisteConCompetidorAsync(Guid competidorId, CancellationToken ct);
+
     /// <summary>Persiste en bloque el conjunto de llaves generado para un bracket.</summary>
     Task AddRangeAsync(IEnumerable<LlaveCompetencia> llaves, CancellationToken ct);
 

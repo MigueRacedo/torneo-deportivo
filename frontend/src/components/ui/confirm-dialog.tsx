@@ -17,14 +17,16 @@ interface ConfirmDialogProps {
   onConfirm: () => void;
   /** Deshabilita el disparador (por ej. mientras la mutación está en curso). */
   disabled?: boolean;
-  /** Clase del disparador; por defecto un botón de texto destructivo. */
+  /** Clase del disparador; por defecto un botón fantasma atenuado, rojo en hover y foco. */
   triggerClassName?: string;
 }
 
 // Atenuado en reposo y rojo (destructivo) al interactuar: evita inundar de rojo las vistas densas
 // (regla 60-30-10) sin perder la señal destructiva en hover/focus.
-const defaultTriggerClass =
-  'inline-flex min-h-11 items-center font-medium text-muted-foreground underline-offset-4 hover:text-destructive hover:underline focus-visible:text-destructive focus-visible:outline focus-visible:outline-3 focus-visible:outline-destructive';
+const defaultTriggerClass = cn(
+  buttonVariants({ variant: 'ghost' }),
+  'text-muted-foreground hover:text-destructive focus-visible:text-destructive focus-visible:outline-destructive',
+);
 
 /**
  * Diálogo de confirmación reutilizable para acciones irreversibles (WCAG 2.2: confirmación previa).

@@ -61,6 +61,7 @@ TorneoDeportivo.Application.Tests/  xUnit + NSubstitute, un archivo por handler
 |---|---|
 | Crear/editar/eliminar categoría o competidor | Torneo en **Borrador** |
 | Editar/eliminar categoría | Además, **sin llaves generadas** |
+| Eliminar competidor | Además, que **no esté en una llave** (la FK es `Restrict`) |
 | Generar llaves | Torneo en **Borrador** |
 | Registrar ganador | Torneo **Activo** + reglas del match (skill `algoritmo-llaves`) |
 | Eliminar torneo | **Borrador** |

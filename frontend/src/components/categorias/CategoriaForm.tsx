@@ -31,8 +31,16 @@ const categoriaSchema = z
       .max(200, 'El nombre no puede superar los 200 caracteres.'),
     tipoCompetencia: z.enum(['Combate', 'Formas'], { message: 'Elegí el tipo de competencia.' }),
     sexo: z.enum(['M', 'F'], { message: 'Elegí el sexo de la categoría.' }),
-    rangoEdadMin: z.number().int().min(0, 'La edad mínima no puede ser negativa.').optional(),
-    rangoEdadMax: z.number().int().min(0, 'La edad máxima no puede ser negativa.').optional(),
+    rangoEdadMin: z
+      .number()
+      .int('La edad mínima debe ser un número entero.')
+      .min(0, 'La edad mínima no puede ser negativa.')
+      .optional(),
+    rangoEdadMax: z
+      .number()
+      .int('La edad máxima debe ser un número entero.')
+      .min(0, 'La edad máxima no puede ser negativa.')
+      .optional(),
     rangoPesoMin: z.number().positive('El peso mínimo debe ser mayor a 0.').optional(),
     rangoPesoMax: z.number().positive('El peso máximo debe ser mayor a 0.').optional(),
     rangoGraduacionMin: z.enum(GRADUACIONES, { message: 'Elegí la graduación mínima.' }),
@@ -94,6 +102,7 @@ export function CategoriaForm({ torneoId, categoria }: { torneoId: string; categ
     handleSubmit,
     reset,
     resetField,
+    setFocus,
     watch,
     formState: { errors },
   } = useForm<CategoriaFormValues>({
@@ -133,7 +142,9 @@ export function CategoriaForm({ torneoId, categoria }: { torneoId: string; categ
           navigate(`/torneos/${torneoId}/categorias`);
         } else {
           toast.success(`Categoría "${guardada.nombre}" creada correctamente.`);
-          reset();
+          // Se cargan varias seguidas. keepFieldsRef: sin él, reset suelta los campos y setFocus no encuentra Nombre.
+          reset(undefined, { keepFieldsRef: true });
+          setFocus('nombre');
         }
       },
       onError: (error) => {
@@ -144,7 +155,7 @@ export function CategoriaForm({ torneoId, categoria }: { torneoId: string; categ
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6" noValidate>
+    <form onSubmit={handleSubmit(onSubmit)} className="flex max-w-2xl flex-col gap-6" noValidate>
       <div className="flex flex-col gap-2">
         <Label htmlFor="nombre">Nombre de la categoría</Label>
         <Input

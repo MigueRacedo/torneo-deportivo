@@ -34,7 +34,7 @@ public class DeleteCompetidorCommandHandlerTests
         var comp = Substitute.For<ICompetidorRepository>();
         var competidor = CompetidorExistente(id, torneoId);
         comp.GetByIdAsync(id, Arg.Any<CancellationToken>()).Returns(competidor);
-        var handler = new DeleteCompetidorCommandHandler(comp, TorneoRepoCon(torneoId, EstadoTorneo.Borrador));
+        var handler = new DeleteCompetidorCommandHandler(comp, TorneoRepoCon(torneoId, EstadoTorneo.Borrador), Substitute.For<ILlaveCompetenciaRepository>());
 
         await handler.Handle(new DeleteCompetidorCommand(id, torneoId), CancellationToken.None);
 
@@ -46,7 +46,7 @@ public class DeleteCompetidorCommandHandlerTests
     {
         var comp = Substitute.For<ICompetidorRepository>();
         comp.GetByIdAsync(Arg.Any<Guid>(), Arg.Any<CancellationToken>()).Returns((Competidor?)null);
-        var handler = new DeleteCompetidorCommandHandler(comp, Substitute.For<ITorneoRepository>());
+        var handler = new DeleteCompetidorCommandHandler(comp, Substitute.For<ITorneoRepository>(), Substitute.For<ILlaveCompetenciaRepository>());
 
         await Assert.ThrowsAsync<NotFoundException>(
             () => handler.Handle(new DeleteCompetidorCommand(Guid.NewGuid(), Guid.NewGuid()), CancellationToken.None));
@@ -59,10 +59,27 @@ public class DeleteCompetidorCommandHandlerTests
         var id = Guid.NewGuid();
         var comp = Substitute.For<ICompetidorRepository>();
         comp.GetByIdAsync(id, Arg.Any<CancellationToken>()).Returns(CompetidorExistente(id, Guid.NewGuid()));
-        var handler = new DeleteCompetidorCommandHandler(comp, Substitute.For<ITorneoRepository>());
+        var handler = new DeleteCompetidorCommandHandler(comp, Substitute.For<ITorneoRepository>(), Substitute.For<ILlaveCompetenciaRepository>());
 
         await Assert.ThrowsAsync<NotFoundException>(
             () => handler.Handle(new DeleteCompetidorCommand(id, Guid.NewGuid()), CancellationToken.None));
+        await comp.DidNotReceive().DeleteAsync(Arg.Any<Competidor>(), Arg.Any<CancellationToken>());
+    }
+
+    // Las llaves referencian al competidor con FK Restrict: sin el guard, el borrado termina en un error 500.
+    [Fact]
+    public async Task Handle_CompetidorEnUnaLlave_LanzaConflictException()
+    {
+        var id = Guid.NewGuid();
+        var torneoId = Guid.NewGuid();
+        var comp = Substitute.For<ICompetidorRepository>();
+        comp.GetByIdAsync(id, Arg.Any<CancellationToken>()).Returns(CompetidorExistente(id, torneoId));
+        var llaves = Substitute.For<ILlaveCompetenciaRepository>();
+        llaves.ExisteConCompetidorAsync(id, Arg.Any<CancellationToken>()).Returns(true);
+        var handler = new DeleteCompetidorCommandHandler(comp, TorneoRepoCon(torneoId, EstadoTorneo.Borrador), llaves);
+
+        await Assert.ThrowsAsync<ConflictException>(
+            () => handler.Handle(new DeleteCompetidorCommand(id, torneoId), CancellationToken.None));
         await comp.DidNotReceive().DeleteAsync(Arg.Any<Competidor>(), Arg.Any<CancellationToken>());
     }
 
@@ -76,7 +93,7 @@ public class DeleteCompetidorCommandHandlerTests
         var torneoId = Guid.NewGuid();
         var comp = Substitute.For<ICompetidorRepository>();
         comp.GetByIdAsync(id, Arg.Any<CancellationToken>()).Returns(CompetidorExistente(id, torneoId));
-        var handler = new DeleteCompetidorCommandHandler(comp, TorneoRepoCon(torneoId, estado));
+        var handler = new DeleteCompetidorCommandHandler(comp, TorneoRepoCon(torneoId, estado), Substitute.For<ILlaveCompetenciaRepository>());
 
         await Assert.ThrowsAsync<ConflictException>(
             () => handler.Handle(new DeleteCompetidorCommand(id, torneoId), CancellationToken.None));

@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -53,11 +54,32 @@ function valoresDesdeCompetidor(c: Competidor): CompetidorFormValues {
   };
 }
 
+/** Datos que suelen repetirse entre los competidores de una misma escuela. */
+export type DatosContacto = Pick<CompetidorFormValues, 'escuela' | 'responsable' | 'telefono'>;
+
+interface CompetidorFormProps {
+  torneoId: string;
+  /** Competidor a editar; sin él, el formulario carga uno nuevo. */
+  competidor?: Competidor;
+  /** Alta en serie: datos de contacto del competidor anterior, ya puestos. */
+  contacto?: DatosContacto;
+  /** Alta en serie: lleva el foco a Nombre al montar. */
+  enfocarNombre?: boolean;
+  /** Se llama tras cargar un competidor nuevo; la página decide cómo seguir. */
+  onCargado?: (competidor: Competidor) => void;
+}
+
 /**
  * Formulario de competidor reutilizable. Sin `competidor` carga uno nuevo (H0004); con `competidor`
  * precarga los datos y edita el existente.
  */
-export function CompetidorForm({ torneoId, competidor }: { torneoId: string; competidor?: Competidor }) {
+export function CompetidorForm({
+  torneoId,
+  competidor,
+  contacto,
+  enfocarNombre = false,
+  onCargado,
+}: CompetidorFormProps) {
   const navigate = useNavigate();
   const esEdicion = Boolean(competidor);
 
@@ -68,12 +90,18 @@ export function CompetidorForm({ torneoId, competidor }: { torneoId: string; com
   const {
     register,
     handleSubmit,
-    reset,
+    setFocus,
     formState: { errors },
   } = useForm<CompetidorFormValues>({
     resolver: zodResolver(competidorSchema),
-    defaultValues: competidor ? valoresDesdeCompetidor(competidor) : { sexo: 'M', graduacion: 'CinturonBlanco' },
+    defaultValues: competidor
+      ? valoresDesdeCompetidor(competidor)
+      : { sexo: 'M', graduacion: 'CinturonBlanco', ...contacto },
   });
+
+  useEffect(() => {
+    if (enfocarNombre) setFocus('nombre');
+  }, [enfocarNombre, setFocus]);
 
   const onSubmit = (values: CompetidorFormValues) => {
     mutate(
@@ -85,7 +113,7 @@ export function CompetidorForm({ torneoId, competidor }: { torneoId: string; com
             navigate(`/torneos/${torneoId}/competidores`);
           } else {
             toast.success(`Competidor "${guardado.nombreCompleto}" cargado correctamente.`);
-            reset({ sexo: 'M', graduacion: 'CinturonBlanco' });
+            onCargado?.(guardado);
           }
         },
         onError: (error) => {
@@ -97,7 +125,7 @@ export function CompetidorForm({ torneoId, competidor }: { torneoId: string; com
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6" noValidate>
+    <form onSubmit={handleSubmit(onSubmit)} className="flex max-w-2xl flex-col gap-6" noValidate>
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <div className="flex flex-col gap-2">
           <Label htmlFor="nombre">Nombre</Label>
@@ -260,13 +288,7 @@ export function CompetidorForm({ torneoId, competidor }: { torneoId: string; com
         </div>
       </div>
 
-      {/* El alta comparte página con la barra de próximo paso, que ya tiene el único botón rojo. */}
-      <Button
-        type="submit"
-        variant={esEdicion ? 'default' : 'secondary'}
-        disabled={isPending}
-        className="min-h-11 self-start px-6"
-      >
+      <Button type="submit" disabled={isPending} className="min-h-11 self-start px-6">
         {isPending
           ? esEdicion
             ? 'Guardando cambios…'

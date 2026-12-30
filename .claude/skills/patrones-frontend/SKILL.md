@@ -124,7 +124,7 @@ export default function EditarCategoriaPage() {
         <h1 className="text-2xl leading-relaxed font-bold">Editar categoría</h1>
       </header>
       {isLoading && <div className="h-96 animate-pulse rounded-lg bg-muted" aria-hidden="true" />}
-      {error && <p role="alert" className="…text-destructive">{error instanceof ApiError ? error.message : 'No se pudieron cargar las categorías. Intentá de nuevo.'}</p>}
+      {error && !data && <ErrorAlert onReintentar={reintentar}>{error instanceof ApiError ? error.message : 'No se pudieron cargar las categorías. Intentá de nuevo.'}</ErrorAlert>}
       {!isLoading && !error && !categoria && <p className="text-sm text-muted-foreground">No se encontró la categoría. Puede que haya sido eliminada.</p>}
       {categoria && <CategoriaForm torneoId={torneoId} categoria={categoria} />}
     </section>
@@ -132,6 +132,10 @@ export default function EditarCategoriaPage() {
 }
 ```
 
+- `reintentar` lleva el foco al título (`ref` + `tabIndex={-1}`) y llama a `refetch()`: al recargar, el botón desaparece y
+  el foco se perdería. Un listado vacío usa `EmptyState` (`components/ui/`).
+- Carga en serie: `competidores/nuevo.tsx` remonta el formulario con `key` y `enfocarNombre`. Si se usa `reset()` y
+  después `setFocus()`, pasar `keepFieldsRef: true`; sin eso, `setFocus` no encuentra el campo.
 - El `<main>` lo pone `AppShell` en `App.tsx`; cada página arranca en `<section>` con su `<h1>`. Excepción: las
   pestañas del torneo, donde el `<h1>` lo pone `TorneoLayout` y la sección arranca en `<h2>`.
 - Las acciones de planificación (cargar, editar, eliminar) se muestran solo con `torneo.estado === 'Borrador'`;

@@ -18,7 +18,7 @@ src/
 ├── main.tsx           # QueryClientProvider + BrowserRouter + Toaster
 ├── routes/            # Páginas (export default). El "$param" del nombre de archivo es solo convención
 ├── components/
-│   ├── ui/            # shadcn + propios (confirm-dialog, select, text-link). button e input están adaptados: no regenerarlos
+│   ├── ui/            # shadcn + propios (confirm-dialog, select, text-link, error-alert, empty-state). button e input están adaptados: no regenerarlos
 │   ├── layout/        # RoleGuard
 │   ├── auth/ · torneos/ · categorias/ · competidores/
 │   └── bracket/       # React Flow: BracketView, MatchNode, BracketPanel, bracketLayout…
@@ -57,7 +57,8 @@ src/
     reposo y rojo en hover/focus: por la regla 60-30-10 el rojo es de los CTAs.
 16. **Las pestañas del torneo van dentro de `TorneoLayout`** (`components/torneos/`), que ya pone el `h1`: la
     página arranca en `h2`. El único botón rojo es el de `ProximoPaso`; qué mostrar se decide en
-    `calcularProximoPaso.ts`, no en cada página.
+    `calcularProximoPaso.ts`, no en cada página. Las pestañas muestran el listado; el alta va en su propia ruta
+    (`categorias/nueva`, `competidores/nuevo`), con un botón azul junto al título que la barra no repite ahí.
 
 ## UX/UI — lo mínimo que no se negocia
 

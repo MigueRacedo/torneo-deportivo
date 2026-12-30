@@ -82,15 +82,19 @@ export function ProximoPaso({ torneo }: { torneo: Torneo }) {
 
     switch (accion) {
       case 'nuevaCategoria':
-        return (
+        // En su propia pestaña, el botón de alta ya está junto al título del listado.
+        return pathname === `${base}/categorias` ? null : (
           <Link key={accion} to={`${base}/categorias/nueva`} className={cn(buttonVariants({ variant: variante }), 'px-6')}>
             Nueva categoría
           </Link>
         );
       case 'cargarCompetidores':
-        // En su propia pestaña el formulario ya está a la vista: alcanza con la frase.
         return pathname === `${base}/competidores` ? null : (
-          <Link key={accion} to={`${base}/competidores`} className={cn(buttonVariants({ variant: variante }), 'px-6')}>
+          <Link
+            key={accion}
+            to={`${base}/competidores/nuevo`}
+            className={cn(buttonVariants({ variant: variante }), 'px-6')}
+          >
             Cargar competidores
           </Link>
         );

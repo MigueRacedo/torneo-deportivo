@@ -11,6 +11,7 @@
 | H0010 | Rehacer llaves de una categoría | Inscripción y llaves | 5 | Performance | Coordinador |
 | H0012 | Categoría desierta | Inscripción y llaves | 3 | Performance | Coordinador |
 | H0014 | Catálogo de escuelas (FK, no texto libre) | Datos maestros | 8 | Básico | Coordinador |
+| H0017 | Importar competidores desde una planilla | Inscripción y llaves | 8 | Atractivo | Coordinador |
 | H0015 | Gestión de usuarios (alta de Profesores) | Datos maestros | 5 | Básico | Coordinador |
 | H0016 | Profesor responsable del competidor (FK) | Datos maestros | 5 | Performance | Coordinador |
 | H0008 | Generar reporte PDF | Reportes Director | 8 | Performance | Director |
@@ -21,7 +22,7 @@
 
 ### Orden de implementación
 
-**H0010 → H0012 → H0014 → H0015 → H0016 → H0008 → H0011 → H0013** (H0009 ya está hecha).
+**H0010 → H0012 → H0014 → H0017 → H0015 → H0016 → H0008 → H0011 → H0013** (H0009 ya está hecha).
 
 El orden no es el de numeración sino el de dependencias y costo de retrabajo:
 
@@ -30,11 +31,12 @@ El orden no es el de numeración sino el de dependencias y costo de retrabajo:
 | 1 | H0010 Rehacer llaves | 5 | El bucle de corrección: sin él, un error de clasificación es permanente |
 | 2 | H0012 Categoría desierta | 3 | Se apoya en H0010 (crear la categoría implica regenerar) |
 | 3 | H0014 Catálogo de escuelas | 8 | Antes de acumular datos reales en texto libre |
-| 4 | H0015 Gestión de usuarios | 5 | Saca la dependencia del `DbSeeder` para crear Profesores |
-| 5 | H0016 Profesor por FK | 5 | Necesita H0014 y H0015 |
-| 6 | H0008 Reporte PDF | 8 | Después de H0014: agrupar por escuela deja de ser texto libre |
-| 7 | H0011 Doble participación | 13 | Cambio de modelo grande: hacerlo una sola vez, al final |
-| 8 | H0013 Tablas filtrables | 5 | Su columna/filtro de "Categoría" se rehace con H0011 |
+| 4 | H0017 Importar competidores | 8 | Necesita el catálogo de H0014 para validar la escuela de cada fila |
+| 5 | H0015 Gestión de usuarios | 5 | Saca la dependencia del `DbSeeder` para crear Profesores |
+| 6 | H0016 Profesor por FK | 5 | Necesita H0014 y H0015 |
+| 7 | H0008 Reporte PDF | 8 | Después de H0014: agrupar por escuela deja de ser texto libre |
+| 8 | H0011 Doble participación | 13 | Cambio de modelo grande: hacerlo una sola vez, al final |
+| 9 | H0013 Tablas filtrables | 5 | Su columna/filtro de "Categoría" se rehace con H0011 |
 
 **Las tres razones de fondo:**
 
@@ -74,8 +76,8 @@ completa hecha con el subagente `revisor-ux`.
 |---|---|---|
 | 1 | Base visual (tokens, foco, contraste, botones) y errores de uso | ✅ `1b8d01a` |
 | 2 | Página del torneo: encabezado, pestañas y próximo paso | ✅ |
-| 3 | Categorías y Competidores: el listado primero, el alta aparte | **Siguiente** |
-| 4 | Home: torneos a todo el ancho, con datos útiles | Pendiente |
+| 3 | Categorías y Competidores: el listado primero, el alta aparte | ✅ |
+| 4 | Home: torneos a todo el ancho, con datos útiles | **Siguiente** |
 
 No se cambia la paleta ni se unifican las dos vistas de llaves. Lo de abajo es propuesta: mostrar el plan de
 cada paso al usuario antes de escribir código.
@@ -90,18 +92,18 @@ cada paso al usuario antes de escribir código.
 - Probado en el navegador con respuestas simuladas de la API (todas las situaciones y los tres roles). Falta
   recorrerlo contra el backend real. No hay usuario demo de Director.
 
-### Paso 3 — Categorías y Competidores
+### Paso 3 — Categorías y Competidores ✅
 
-- Título de sección con cantidad ("Categorías (n)") y, a la derecha, el botón de alta.
-- El alta de categoría ya tiene su propia ruta (`/torneos/:torneoId/categorias/nueva`, hecho en el paso 2). El botón
-  de alta del competidor quedó azul hasta resolver dónde va el formulario. Para competidores se carga en serie: evaluar panel lateral, devolver el foco a Nombre y conservar
-  escuela y responsable (hoy `reset` los borra).
-- Formularios con `max-w-2xl`: hoy los campos ocupan todo el ancho.
-- Columna Categoría en la tabla de competidores (verificar que el listado llene `categoriaNombre`). El filtro y el
-  orden son de H0013.
-- Criterio de botones: **rojo** = avanza el proceso, uno por vista · **azul** (`secondary`) = entrar a algo ·
-  **contorno** = navegación alternativa · **fantasma** = Editar y similares · **fantasma atenuado** = Eliminar, a la
-  derecha · **link** = navegación dentro del texto.
+- Pestañas con la cantidad en el título y el botón de alta (azul) a la derecha. En esa pestaña, la barra de próximo
+  paso no repite el botón.
+- **El alta de competidores tiene ruta propia** (`/torneos/:torneoId/competidores/nuevo`) y no un panel lateral: son 10
+  campos, que en el celular ocuparían toda la pantalla igual. Carga en serie: foco en Nombre, conserva escuela,
+  responsable y teléfono, y lista los "Cargados recién" para ver repetidos (el backend no los detecta).
+- Tabla de competidores con columna Categoría. No ofrece "Eliminar" a quien ya está en una llave; el backend ahora
+  responde 409 en ese caso (antes, 500).
+- Al eliminar o reintentar, el foco va al título de la sección.
+- El criterio de botones quedó en la skill `ux-accesibilidad`.
+- Probado en Edge contra el backend real, en una base temporal, como Coordinador y como Profesor.
 
 ### Paso 4 — Home
 
@@ -116,13 +118,17 @@ cada paso al usuario antes de escribir código.
 
 ### Hallazgos sueltos de la revisión
 
-- Componentes por extraer: `PageHeader`, `ErrorAlert` (la misma caja en 8 lugares), `EmptyState` y
-  `FormField`. `components/ui/card.tsx` no se usa: usarlo o borrarlo.
+- Componentes por extraer: `PageHeader` y `FormField`. `ErrorAlert` y `EmptyState` ya existen (paso 3): falta usarlos
+  en `BracketPanel`, `TorneoLayout`, `TorneoList`, `ProximoPaso`, `editar` del torneo, `llaves` y `mis-alumnos`.
+  `components/ui/card.tsx` no se usa: usarlo o borrarlo.
+- Tabla de competidores en el celular: Editar y Eliminar quedan en la última de 9 columnas y hay que desplazarse.
+  Resolverlo con H0013 (primera columna fija o tarjetas).
+- `ConfirmDialog` no tiene altura máxima: en un celular apaisado podría cortarse.
+- En `CategoriaForm`, la ayuda de los rangos no está asociada a los campos (`aria-describedby`).
 - Llaves: los controles de zoom miden menos de 44px.
 - A 320px de ancho, la barra azul de la app ("Cerrar sesión") se desborda 5px.
-- Los esqueletos de carga no se anuncian a lectores de pantalla y los errores no ofrecen "Reintentar".
+- Los esqueletos de carga no se anuncian a lectores de pantalla.
 - Colores fijos `amber-*` y `emerald-*` en vez de tokens (`--warning`, `--success`).
-- En `CategoriaForm`, una edad con decimales muestra el mensaje de Zod en inglés.
 
 ---
 
@@ -139,6 +145,8 @@ incluir a alguno de los que quedaron fuera".
 - Decidir si al borrar se **desclasifican** los competidores (`categoria_id → NULL`) para que la próxima
   generación los reparta de nuevo. Probablemente sí, si no la re-clasificación no surte efecto.
 - Solo permitido con el torneo en `Borrador` (guard de H0009) y sin ganadores registrados.
+- Definir qué pasa al **editar** a un competidor que ya está en una llave: hoy se le puede cambiar el sexo, el peso o la
+  graduación sin que se reclasifique. Con esta historia, la salida natural es rehacer la llave.
 - Contradice la regla vigente ("no regenerar llaves") de la skill `algoritmo-llaves`
   (§"Regenerar llaves"): **hay que actualizar la skill** para acotar la regla a "no regenerar mientras el
   torneo está Activo".
@@ -249,9 +257,6 @@ curl -s http://localhost:5000/api/v1/torneos -H "Authorization: Bearer $TOKEN"
 
 Queda como deuda suelta:
 
-- Al eliminar un **competidor que ya está en un match**: la FK de `llaves_competencia` es `Restrict` → daría error.
-  Falta guard aplicativo (hoy sale como error crudo de EF en vez de un 409 con mensaje claro).
-  **Ya no es latente**: con H0005 verificado E2E hay llaves con datos reales, así que es reproducible.
 - Validación de encaje del competidor en su categoría también en edición (hoy la clasificación es solo al generar).
 - Nombres de propiedad en errores de validación de rangos aparecen como `RangoEdadMin.Value` (cosmético).
 - **No se puede editar un torneo el mismo día o después de su fecha**: "la fecha debe ser posterior a hoy" también
@@ -312,12 +317,31 @@ variantes de texto por normalizar, dentro de unos meses es limpieza de datos a m
   **Recomendación:** separar en dos campos, `profesorId` (FK) y `contactoEmergencia` + `telefono` (texto).
 - Depende de **H0015** (que existan profesores) y **H0014** (para filtrar el combo por escuela).
 
+### H0017 — Importar competidores desde una planilla · 8 pts · Atractivo
+
+**Origen:** pedido del usuario (2026-12-29) — que el Coordinador suba una planilla (ej. Excel) con un formato indicado
+por el sistema, y que se creen los competidores que cumplan el formato.
+
+- **Plantilla descargable** (`.xlsx`) con encabezados y listas desplegables para sexo y graduación. Se le puede mandar a
+  cada escuela para que la complete.
+- **Subir y revisar:** vista previa sin guardar nada ("42 listos, 3 con errores"), con fila y motivo de cada error.
+- **Confirmar:** crea las filas válidas y deja descargar las rechazadas, para corregir y subir solo esas.
+- Leer las columnas **por el nombre del encabezado**, no por la posición: si alguien mueve una, no se cruzan los datos.
+- Validar cada fila con las reglas que ya existen (`CompetidorValidationRules`), sin duplicarlas.
+- **Duplicados:** hoy no hay control. La vista previa marca los repetidos por nombre, apellido y escuela, contra lo ya
+  cargado y dentro del mismo archivo; si no, volver a subir la planilla corregida duplica a todos.
+- Solo Coordinador y con el torneo en Borrador. Límite de tamaño y de filas en el archivo.
+- El botón "Importar planilla" va al lado de "Cargar competidores". La carga de a uno se mantiene.
+- Depende de **H0014**: con la escuela en texto libre, una planilla que diga "Esc. Central" deja al Profesor sin ver a sus
+  alumnos. Si hay un torneo cerca se puede adelantar, asumiendo ese riesgo.
+- Por definir: la librería para leer y escribir `.xlsx` en el backend.
+
 ### Dónde encaja este bloque en el orden general
 
 Es **ortogonal** a H0009–H0012 (ciclo de vida y llaves): toca columnas distintas de `competidores` y no
 comparte código con el clasificador ni con el bracket.
 
-En el orden acordado va en las **posiciones 4 a 6**, después de la cadena de llaves y antes de H0008:
+En el orden acordado va en las **posiciones 3 a 6**, después de la cadena de llaves y antes de H0008:
 
 - El backfill de H0014 se encarece con cada torneo que se cargue con texto libre.
 - H0008 (reportes del Director) necesita agrupar por escuela de forma confiable, así que va después.

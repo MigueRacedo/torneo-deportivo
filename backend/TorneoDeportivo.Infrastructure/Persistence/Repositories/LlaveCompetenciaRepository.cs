@@ -26,6 +26,11 @@ public class LlaveCompetenciaRepository(TorneoDbContext db) : ILlaveCompetenciaR
             .Include(l => l.Competidor2)
             .FirstOrDefaultAsync(l => l.Id == id, ct);
 
+    /// <summary>Indica si un competidor figura en alguna llave, por cualquiera de las tres FK que lo referencian.</summary>
+    public Task<bool> ExisteConCompetidorAsync(Guid competidorId, CancellationToken ct) =>
+        db.Llaves.AnyAsync(
+            l => l.Competidor1Id == competidorId || l.Competidor2Id == competidorId || l.GanadorId == competidorId, ct);
+
     /// <summary>Persiste en bloque el conjunto de llaves generado para un bracket.</summary>
     public async Task AddRangeAsync(IEnumerable<LlaveCompetencia> llaves, CancellationToken ct)
     {

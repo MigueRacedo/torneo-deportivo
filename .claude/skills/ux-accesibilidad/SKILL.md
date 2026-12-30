@@ -25,6 +25,9 @@ clases `bg-primary`, `bg-secondary`, `text-destructive`, etc. **Nunca hardcodear
   no a ojo. No usar los tokens con transparencia (`/50`, `/80`) en foco, texto ni hover de botones: así se
   perdía el contraste.
 - **Nunca comunicar un estado solo con color**: siempre con texto o ícono además (ej.: ganador = verde + "✓ Ganó").
+- Criterio de botones: **rojo** = avanza el proceso, uno por vista · **azul** (`secondary`) = entrar a algo o abrir un
+  alta · **contorno** = acción alternativa · **fantasma** = Editar y similares · **fantasma atenuado** = Eliminar, a la
+  derecha · **link** = navegación dentro del texto.
 - Botones "Eliminar": atenuados (`text-muted-foreground`) en reposo y rojos en hover o foco. Pintar de rojo
   cada borrar de una lista destacaría justo la acción más peligrosa.
 
@@ -47,6 +50,11 @@ clases `bg-primary`, `bg-secondary`, `text-destructive`, etc. **Nunca hardcodear
 - **Foco visible siempre.** Prohibido `outline-none` o `focus:outline-none` sin reemplazo; usar
   `focus-visible:outline focus-visible:outline-3`. `Button`, `Input`, `Select`, `TextLink` y `BackLink`
   (`components/ui/`) ya traen foco y 44px: usarlos antes que repetir clases.
+
+- **El foco no se pierde:** si una acción hace desaparecer el botón que la disparó (eliminar una fila, reintentar), llevarlo
+  al título de la sección (`tabIndex={-1}`).
+- Botones repetidos en una lista: nombre propio con texto `sr-only` ("Eliminar a Juan Pérez"). Dentro de una caja con
+  `overflow-x-auto`, la caja va con `relative`; si no, ese texto ensancha la página en el celular.
 
 ## 5. Prevención de errores y formularios
 

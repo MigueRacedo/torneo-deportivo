@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
+import { buttonVariants } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useEliminarCategoria } from '@/hooks/useCategorias';
 import { ApiError } from '@/lib/api';
@@ -44,7 +45,15 @@ function textoGraduacion(min: string, max: string): string {
 }
 
 /** Card de una categoría. `puedeGestionar`: Coordinador con el torneo en Borrador; si no, el backend da 409. */
-export function CategoriaCard({ categoria, puedeGestionar }: { categoria: Categoria; puedeGestionar: boolean }) {
+export function CategoriaCard({
+  categoria,
+  puedeGestionar,
+  onEliminada,
+}: {
+  categoria: Categoria;
+  puedeGestionar: boolean;
+  onEliminada: () => void;
+}) {
   const eliminar = useEliminarCategoria(categoria.torneoId);
   const edad = textoRango(categoria.rangoEdadMin, categoria.rangoEdadMax, 'años') ?? 'Todas las edades';
   const peso = textoRango(categoria.rangoPesoMin, categoria.rangoPesoMax, 'kg');
@@ -52,14 +61,17 @@ export function CategoriaCard({ categoria, puedeGestionar }: { categoria: Catego
 
   const onEliminar = () =>
     eliminar.mutate(categoria.id, {
-      onSuccess: () => toast.success(`Categoría "${categoria.nombre}" eliminada.`),
+      onSuccess: () => {
+        toast.success(`Categoría "${categoria.nombre}" eliminada.`);
+        onEliminada();
+      },
       onError: (err) => toast.error(err instanceof ApiError ? err.message : 'No se pudo eliminar la categoría.'),
     });
 
   return (
-    <article className="flex flex-col gap-2 rounded-lg border bg-card p-4 shadow-sm">
+    <article className="flex h-full flex-col gap-2 rounded-lg border bg-card p-4 shadow-sm">
       <div className="flex items-start justify-between gap-2">
-        <h3 className="text-base leading-relaxed font-semibold text-left">{categoria.nombre}</h3>
+        <h3 className="min-w-0 text-base leading-relaxed font-semibold text-left wrap-break-word">{categoria.nombre}</h3>
         <span
           className={`rounded-full px-2 py-0.5 text-xs leading-relaxed font-medium ${TIPO_PILL[categoria.tipoCompetencia]}`}
         >
@@ -101,13 +113,13 @@ export function CategoriaCard({ categoria, puedeGestionar }: { categoria: Catego
         {ESTADO_CATEGORIA_LABEL[categoria.estado]}
       </p>
 
-      <div className="flex flex-wrap items-center gap-4 text-sm leading-relaxed">
+      <div className="mt-auto flex flex-wrap items-center gap-2 pt-2 empty:hidden">
         {categoria.llavesGeneradas && (
           <Link
             to={`/torneos/${categoria.torneoId}/categorias/${categoria.id}/llaves`}
-            className="inline-flex min-h-11 items-center font-medium text-secondary underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-3 focus-visible:outline-secondary"
+            className={buttonVariants({ variant: 'secondary' })}
           >
-            Ver llaves →
+            Ver llaves<span className="sr-only"> de {categoria.nombre}</span>
           </Link>
         )}
         {/* Con llaves generadas, la categoría queda bloqueada para edición/eliminación. */}
@@ -115,16 +127,22 @@ export function CategoriaCard({ categoria, puedeGestionar }: { categoria: Catego
           <>
             <Link
               to={`/torneos/${categoria.torneoId}/categorias/${categoria.id}/editar`}
-              className="inline-flex min-h-11 items-center font-medium text-secondary underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-3 focus-visible:outline-secondary"
+              className={buttonVariants({ variant: 'ghost' })}
             >
-              Editar
+              Editar<span className="sr-only"> {categoria.nombre}</span>
             </Link>
-            <ConfirmDialog
-              trigger="Eliminar"
-              title="Eliminar categoría"
-              description={`¿Seguro que querés eliminar la categoría "${categoria.nombre}"? Los competidores que tuviera asignados quedarán sin categoría. Esta acción no se puede deshacer.`}
-              onConfirm={onEliminar}
-            />
+            <div className="ml-auto">
+              <ConfirmDialog
+                trigger={
+                  <>
+                    Eliminar<span className="sr-only"> {categoria.nombre}</span>
+                  </>
+                }
+                title="Eliminar categoría"
+                description={`¿Seguro que querés eliminar la categoría "${categoria.nombre}"? Los competidores que tuviera asignados quedarán sin categoría. Esta acción no se puede deshacer.`}
+                onConfirm={onEliminar}
+              />
+            </div>
           </>
         )}
       </div>

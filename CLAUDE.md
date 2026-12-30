@@ -95,6 +95,7 @@ sus matches** (skill `algoritmo-llaves`).
 | H0010 | Rehacer llaves de una categoría | 5 | Siguiente |
 | H0012 | Categoría desierta | 3 | Pendiente |
 | H0014 | Catálogo de escuelas (FK) | 8 | Pendiente |
+| H0017 | Importar competidores desde una planilla | 8 | Pendiente |
 | H0015 | Gestión de usuarios (alta de Profesores) | 5 | Pendiente |
 | H0016 | Profesor responsable del competidor (FK) | 5 | Pendiente |
 | H0008 | Reporte PDF del Director | 8 | Pendiente |
@@ -102,7 +103,7 @@ sus matches** (skill `algoritmo-llaves`).
 | H0013 | Tablas filtrables/ordenables/paginadas | 5 | Pendiente |
 
 El orden de la tabla es el de implementación; el porqué está en `docs/backlog.md`. **Antes de H0010 se está
-haciendo un rediseño de UX/UI en 4 pasos** (pasos 1 y 2 hechos): plan en `docs/backlog.md` §"Rediseño de UX/UI".
+haciendo un rediseño de UX/UI en 4 pasos** (pasos 1 a 3 hechos): plan en `docs/backlog.md` §"Rediseño de UX/UI".
 
 ## Usuarios demo (solo Development)
 
